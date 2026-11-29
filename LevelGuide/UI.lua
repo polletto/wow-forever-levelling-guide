@@ -246,6 +246,7 @@ function UI.Create()
   frame.nextText:SetPoint("TOPLEFT", frame.sep, "BOTTOMLEFT", 0, -6)
   frame.nextText:SetWidth(WIDTH - 24)
   frame.nextText:SetWordWrap(false)
+  frame.nextText:SetSpacing(3)
   frame.nextText:SetTextColor(0.45, 0.48, 0.54)
 
   -- lampeggio sul cambio passo
@@ -316,8 +317,13 @@ function UI.Update()
   if step.x then table.insert(where, string.format("%.1f, %.1f", step.x, step.y)) end
   frame.where:SetText(#where > 0 and table.concat(where, "  \194\183  ") or "") -- ⌖
 
-  local nxt = g.steps[i + 1]
-  frame.nextText:SetText(nxt and ("POI  \194\183  " .. Summary(nxt)) or "Ultimo passo della guida")
+  -- prossimi passi (come la lista di RestedXP)
+  local upcoming = {}
+  for j = i + 1, math.min(#g.steps, i + 3) do
+    local alpha = j == i + 1 and "9aa0ab" or "6b7079"
+    table.insert(upcoming, "|cff" .. alpha .. (j - i == 1 and "POI  " or "        ") .. "\194\183  " .. Summary(g.steps[j]) .. "|r")
+  end
+  frame.nextText:SetText(#upcoming > 0 and table.concat(upcoming, "\n") or "Ultimo passo della guida")
 
   local h = 24 + 2 + 8
     + frame.zone:GetStringHeight() + 6

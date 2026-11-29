@@ -290,6 +290,13 @@ SlashCmdList.LEVELGUIDE = function(msg)
     LevelGuideDB.arrow = not LevelGuideDB.arrow
     ns.Arrow.SetEnabled(LevelGuideDB.arrow)
     print("|cff33ccffLevelGuide|r: freccia " .. (LevelGuideDB.arrow and "attiva" or "disattivata"))
+  elseif cmd == "segnalino" then
+    LevelGuideDB.nativePin = LevelGuideDB.nativePin == false
+    print("|cff33ccffLevelGuide|r: segnalino nativo " .. (LevelGuideDB.nativePin and "attivo" or "disattivato (uso la freccia)"))
+    ns.Refresh()
+  elseif cmd == "autoquest" then
+    LevelGuideDB.autoQuest = LevelGuideDB.autoQuest == false
+    print("|cff33ccffLevelGuide|r: accetta/consegna automatica " .. (LevelGuideDB.autoQuest and "attiva" or "disattivata"))
   elseif cmd == "guide" then
     for _, id in ipairs(ns.guideOrder) do print("  " .. id .. " - " .. ns.guides[id].title) end
   elseif cmd == "guida" and ns.guides[arg] then
@@ -311,6 +318,8 @@ SlashCmdList.LEVELGUIDE = function(msg)
     print("  /lg - mostra/nascondi la guida")
     print("  /lg avanti | indietro | passo N")
     print("  /lg freccia - attiva/disattiva la freccia GPS")
+    print("  /lg segnalino - segnalino nativo nel mondo on/off")
+    print("  /lg autoquest - accetta/consegna automatica on/off (tieni Shift per saltarla)")
     print("  /lg guide - elenco guide  |  /lg guida <id> - cambia guida")
     print("  /lg trova - cerca il primo passo da fare (livello + quest completate)")
     print("  /lg auto - attiva/disattiva la ricerca automatica al login")

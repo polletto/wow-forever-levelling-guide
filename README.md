@@ -29,7 +29,12 @@ Percorso ispirato alla guida di [Taverne Eternelle](https://www.taverne-eternell
 - Il passo avanza **da solo** quando accetti, completi o consegni le quest indicate, quando sali al livello
   richiesto o, per i passi di solo viaggio, quando arrivi alle coordinate.
 - Pulsanti `<` `>` per spostarti a mano. Finestra e freccia si trascinano col tasto sinistro.
-- Clic destro sulla freccia per nasconderla.
+- **Navigazione**: il prossimo obiettivo viene segnato col segnalino nativo del gioco (rombo nel mondo con la
+  distanza). La freccia dell'addon compare solo se la meta è su un altro continente o se il segnalino non è disponibile.
+  Clic destro sulla freccia per nasconderla.
+- **Accetta/consegna automatica**: parlando con un NPC, le quest del percorso vengono accettate e consegnate da sole
+  (tieni premuto **Shift** per evitarlo). Se c'è da scegliere una ricompensa, scegli tu.
+- La finestra mostra anche i **prossimi 3 passi**.
 - Se hai **TomTom** installato, il waypoint viene aggiunto anche lì.
 
 | Comando | Cosa fa |
@@ -38,6 +43,8 @@ Percorso ispirato alla guida di [Taverne Eternelle](https://www.taverne-eternell
 | `/lg avanti` / `/lg indietro` | passo successivo / precedente |
 | `/lg passo N` | vai al passo N |
 | `/lg freccia` | attiva/disattiva la freccia GPS |
+| `/lg segnalino` | segnalino nativo nel mondo (rombo con distanza) on/off |
+| `/lg autoquest` | accetta/consegna automatica delle quest del percorso on/off |
 | `/lg guide` | elenco guide |
 | `/lg guida <id>` | cambia guida |
 | `/lg trova` | cerca il primo passo da fare (livello + quest completate) |

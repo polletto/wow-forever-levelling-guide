@@ -1,6 +1,6 @@
--- LevelGuide - Freccia GPS
--- Punta verso le coordinate del passo corrente usando le coordinate mondo,
--- quindi funziona anche se la destinazione e' in un'altra zona dello stesso continente.
+-- LevelGuide - Navigazione
+-- 1) Segnalino nativo del gioco (rombo nel mondo con la distanza), se il client lo supporta.
+-- 2) Freccia propria come riserva: quando il segnalino nativo non c'e' o la meta e' su un altro continente.
 
 local ADDON, ns = ...
 local Arrow = {}
@@ -14,6 +14,35 @@ local function WorldPos(mapID, x, y)
   if not (C_Map and C_Map.GetWorldPosFromMapPos and mapID and x and y) then return end
   local cont, pos = C_Map.GetWorldPosFromMapPos(mapID, CreateVector2D(x / 100, y / 100))
   if cont and pos then return cont, pos.x, pos.y end
+end
+
+local function ZoneName(mapID)
+  local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
+  return info and info.name or "?"
+end
+
+-- segnalino nativo (come il pin "Traccia" sulla mappa del mondo)
+local function HasNative()
+  return LevelGuideDB.nativePin ~= false and C_Map and C_Map.SetUserWaypoint and C_SuperTrack
+    and C_SuperTrack.SetSuperTrackedUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates
+end
+
+local nativeSet = false
+local function SetNative(step)
+  if not HasNative() then return false end
+  if step and step.map and step.x then
+    if C_Map.CanSetUserWaypointOnMap and not C_Map.CanSetUserWaypointOnMap(step.map) then return false end
+    local ok = pcall(function()
+      C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(step.map, step.x / 100, step.y / 100))
+      C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+    end)
+    nativeSet = ok
+    return ok
+  elseif nativeSet then
+    if C_Map.ClearUserWaypoint then C_Map.ClearUserWaypoint() end
+    nativeSet = false
+  end
+  return false
 end
 
 local function PlayerWorldPos()
@@ -105,7 +134,7 @@ function Arrow.Create()
     if otherCont then
       self.tex:SetVertexColor(0.6, 0.6, 0.6)
       self.tex:SetRotation(0)
-      self.dist:SetText("Altro continente")
+      self.dist:SetText("Vai a " .. ZoneName(target.map))
       return
     end
     if not dist then self.dist:SetText("?"); return end
@@ -140,10 +169,29 @@ function Arrow.Fade(alpha)
   if frame and frame:IsShown() then UIFrameFadeIn(frame, 0.4, frame:GetAlpha(), alpha) end
 end
 
+-- la freccia propria serve solo se manca il segnalino nativo o la meta e' su un altro continente
+local function NeedOwnArrow()
+  if not targetWorld then return false end
+  if not nativeSet then return true end
+  local pc = PlayerWorldPos()
+  return pc and pc ~= targetContinent
+end
+
 function Arrow.SetEnabled(on)
   if not frame then return end
-  if on and targetWorld then frame:Show() else frame:Hide() end
+  if on and NeedOwnArrow() then frame:Show() else frame:Hide() end
 end
+
+-- controllo "arrivato" e cambio continente, anche quando la freccia e' nascosta
+local ticker = CreateFrame("Frame")
+local acc = 0
+ticker:SetScript("OnUpdate", function(_, e)
+  acc = acc + e
+  if acc < 0.5 or not LevelGuideDB then return end
+  acc = 0
+  if target and Arrow.IsArrived(target) then ns.ScheduleCheck() end
+  Arrow.SetEnabled(LevelGuideDB.arrow ~= false)
+end)
 
 function Arrow.SetTarget(step)
   target = step
@@ -152,6 +200,7 @@ function Arrow.SetTarget(step)
     frame.label:SetText((name:gsub(" / .*", "")))
   end
   targetWorld, targetContinent = nil, nil
+  SetNative(step)
   if step and step.map and step.x then
     local cont, x, y = WorldPos(step.map, step.x, step.y)
     if cont then
