@@ -2,7 +2,7 @@
 ## Title: |cff33ccffLevelGuide|r - Guide di Levelling
 ## Notes: Guide di levelling passo-passo in italiano con freccia GPS. Guida Paladino Non Morto 1-40.
 ## Author: simone
-## Version: 0.5.0
+## Version: 0.5.1
 ## SavedVariables: LevelGuideDB
 ## SavedVariablesPerCharacter: LevelGuideCharDB
 
@@ -14,6 +14,7 @@ Core.lua
 Locate.lua
 Arrow.lua
 AutoQuest.lua
+Trail.lua
 UI.lua
 Guides\UndeadPaladin.lua
 Guides\UndeadPaladin_20_40.lua

@@ -31,6 +31,7 @@ Percorso ispirato alla guida di [Taverne Eternelle](https://www.taverne-eternell
 - Pulsanti `<` `>` per spostarti a mano. Finestra e freccia si trascinano col tasto sinistro.
 - **Navigazione**: il prossimo obiettivo viene segnato col segnalino nativo del gioco (rombo nel mondo con la
   distanza). La freccia dell'addon compare solo se la meta è su un altro continente o se il segnalino non è disponibile.
+  Una scia di puntini nel colore della classe va dai piedi del personaggio al segnalino (stile Daylight UI).
   Clic destro sulla freccia per nasconderla.
 - **Accetta/consegna automatica**: parlando con un NPC, le quest del percorso vengono accettate e consegnate da sole
   (tieni premuto **Shift** per evitarlo). Se c'è da scegliere una ricompensa, scegli tu.
@@ -44,6 +45,7 @@ Percorso ispirato alla guida di [Taverne Eternelle](https://www.taverne-eternell
 | `/lg passo N` | vai al passo N |
 | `/lg freccia` | attiva/disattiva la freccia GPS |
 | `/lg segnalino` | segnalino nativo nel mondo (rombo con distanza) on/off |
+| `/lg scia` | scia di puntini verso il segnalino on/off |
 | `/lg autoquest` | accetta/consegna automatica delle quest del percorso on/off |
 | `/lg guide` | elenco guide |
 | `/lg guida <id>` | cambia guida |
