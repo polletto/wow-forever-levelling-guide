@@ -1,0 +1,16 @@
+## Interface: 11507
+## Title: |cff33ccffLevelGuide|r - Guide di Levelling
+## Notes: Guide di levelling passo-passo in italiano con freccia GPS. Prima guida: Paladino Non Morto.
+## Author: simone
+## Version: 0.1.0
+## SavedVariables: LevelGuideDB
+## SavedVariablesPerCharacter: LevelGuideCharDB
+
+# NOTA: se il gioco segna l'addon come "non aggiornato", in gioco scrivi
+#   /dump select(4, GetBuildInfo())
+# e sostituisci il numero di "## Interface" qui sopra con quello che vedi.
+
+Core.lua
+Arrow.lua
+UI.lua
+Guides\UndeadPaladin.lua

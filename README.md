@@ -1,0 +1,59 @@
+# LevelGuide — guide di levelling per WoW Forever
+
+Addon in italiano con guide passo-passo e **freccia GPS** che ti porta al prossimo NPC o obiettivo.
+Prima guida: **Paladino Non Morto** (Tirisfal Glades 1-12, Silverpine Forest 12-20).
+
+Percorso ispirato alla guida di [Taverne Eternelle](https://www.taverne-eternelle.fr/en/leveling-guide/undead/paladin/).
+
+## Installazione
+
+1. Copia la cartella `LevelGuide` in `World of Warcraft\_<client>_\Interface\AddOns\`
+   (es. `_classic_era_` o la cartella del client Forever).
+2. Avvia il gioco e abilita **LevelGuide** nella lista AddOn.
+3. Se risulta "non aggiornato": in chat scrivi `/dump select(4, GetBuildInfo())`
+   e metti quel numero in `## Interface:` dentro `LevelGuide.toc`.
+
+## Uso
+
+- La finestra mostra il passo corrente: **Accetta** (giallo), **Completa** (arancione), **Consegna** (verde),
+  con NPC e coordinate. Sotto c'è un'anteprima del passo successivo.
+- Il passo avanza **da solo** quando accetti, completi o consegni le quest indicate, quando sali al livello
+  richiesto o, per i passi di solo viaggio, quando arrivi alle coordinate.
+- Pulsanti `<` `>` per spostarti a mano. Finestra e freccia si trascinano col tasto sinistro.
+- Clic destro sulla freccia per nasconderla.
+- Se hai **TomTom** installato, il waypoint viene aggiunto anche lì.
+
+| Comando | Cosa fa |
+|---|---|
+| `/lg` | mostra/nasconde la guida |
+| `/lg avanti` / `/lg indietro` | passo successivo / precedente |
+| `/lg passo N` | vai al passo N |
+| `/lg freccia` | attiva/disattiva la freccia GPS |
+| `/lg guide` | elenco guide |
+| `/lg guida <id>` | cambia guida |
+| `/lg reset` | ricomincia dalla guida adatta al personaggio |
+
+## Limiti noti
+
+- Il riconoscimento automatico usa i **nomi inglesi** delle quest: con il client in un'altra lingua usa i pulsanti `<` `>`.
+- Tieni espanse le intestazioni del registro missioni, altrimenti le quest nascoste non vengono viste.
+- WoW Forever è nuovo: alcuni NPC, coordinate o passi potrebbero essere cambiati. Le coordinate di Undercity sono indicative.
+
+## Aggiungere una guida
+
+Crea un file in `LevelGuide/Guides/`, aggiungilo a `LevelGuide.toc` e registra la guida:
+
+```lua
+local ADDON, ns = ...
+ns.RegisterGuide({
+  id = "mia_guida", title = "Titolo", race = "Scourge", class = "PALADIN", start = true,
+  next = "id_guida_successiva",
+  steps = {
+    { zone = "Brill", map = 1420, x = 61.7, y = 52.0, npc = "Innkeeper Renee",
+      a = { "Quest da accettare" }, c = { "Quest da completare" }, t = { "Quest da consegnare" },
+      lvl = 10, text = "Nota libera" },
+  },
+})
+```
+
+ID mappe utili: Tirisfal 1420, Silverpine 1421, Undercity 1458, Hillsbrad 1424, Barrens 1413, Orgrimmar 1454.

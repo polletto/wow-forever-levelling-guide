@@ -1,0 +1,271 @@
+-- LevelGuide - Core
+-- Registro delle guide, stato del personaggio e avanzamento automatico dei passi.
+
+local ADDON, ns = ...
+LevelGuide = ns
+ns.guides = {}
+ns.guideOrder = {}
+
+
+------------------------------------------------------------------------
+-- Registrazione guide
+------------------------------------------------------------------------
+-- guide = { id, title, race = "Scourge", class = "PALADIN", start = true, next = "idGuida", steps = {...} }
+-- step  = { zone = "Zona", map = uiMapID, x = 30.2, y = 71.6, npc = "NPC",
+--           a = { quest da accettare }, c = { quest da completare }, t = { quest da consegnare },
+--           lvl = livello da raggiungere, text = "nota libera" }
+-- Le quest si indicano per nome (inglese, come nel client EN) oppure per ID numerico.
+-- Un passo si completa da solo quando tutte le condizioni sono soddisfatte;
+-- i passi senza condizioni (solo testo o viaggio) si avanzano col pulsante "Avanti"
+-- oppure da soli quando arrivi alle coordinate.
+function ns.RegisterGuide(guide)
+  ns.guides[guide.id] = guide
+  table.insert(ns.guideOrder, guide.id)
+end
+
+------------------------------------------------------------------------
+-- Quest log
+------------------------------------------------------------------------
+local function norm(s) return type(s) == "string" and s:lower():gsub("[%p%s]", "") or s end
+ns.norm = norm
+
+local questLog = {}   -- chiave (nome normalizzato e ID) -> { complete = bool, id, title }
+local idToTitle = {}
+
+local function ScanQuestLog()
+  wipe(questLog)
+  local i = 1
+  while true do
+    local title, _, _, isHeader, _, isComplete, _, id = GetQuestLogTitle(i)
+    if not title then break end
+    if not isHeader then
+      local e = { complete = (isComplete == 1 or isComplete == true), id = id, title = title }
+      questLog[norm(title)] = e
+      if id then questLog[id] = e; idToTitle[id] = title end
+    end
+    i = i + 1
+  end
+end
+ns.ScanQuestLog = ScanQuestLog
+
+local function key(q) return type(q) == "number" and q or norm(q) end
+
+-- progressi del passo: consegne registrate mentre il passo era attivo
+local function Progress(i)
+  LevelGuideCharDB.progress = LevelGuideCharDB.progress or {}
+  local k = LevelGuideCharDB.guide .. ":" .. i
+  LevelGuideCharDB.progress[k] = LevelGuideCharDB.progress[k] or {}
+  return LevelGuideCharDB.progress[k]
+end
+
+local function TurnedInHere(i, q) return Progress(i)[key(q)] end
+
+function ns.QuestState(i, q)
+  local k = key(q)
+  if TurnedInHere(i, q) then return "done" end
+  local e = questLog[k]
+  if not e then return nil end
+  return e.complete and "complete" or "active"
+end
+
+-- Ritorna: true (fatto), false (da fare), nil (non verificabile -> manuale)
+function ns.IsStepDone(step, i)
+  if not step then return false end
+  i = i or LevelGuideCharDB.step
+  local checks = 0
+  for _, q in ipairs(step.a or {}) do
+    checks = checks + 1
+    if not ns.QuestState(i, q) then return false end
+  end
+  for _, q in ipairs(step.c or {}) do
+    checks = checks + 1
+    local s = ns.QuestState(i, q)
+    if s ~= "complete" and s ~= "done" then return false end
+  end
+  for _, q in ipairs(step.t or {}) do
+    checks = checks + 1
+    if not TurnedInHere(i, q) then return false end
+  end
+  if step.lvl then
+    checks = checks + 1
+    if UnitLevel("player") < step.lvl then return false end
+  end
+  if checks == 0 then
+    if step.map and step.x and not step.manual and ns.Arrow and ns.Arrow.IsArrived(step) then return true end
+    return nil
+  end
+  return true
+end
+
+-- Registra una consegna sul passo corrente (o sui prossimi che la contengono)
+local function RecordTurnIn(questID)
+  local g = ns.GetGuide()
+  if not g then return end
+  local title = idToTitle[questID]
+  if not title and C_QuestLog and C_QuestLog.GetQuestInfo then title = C_QuestLog.GetQuestInfo(questID) end
+  local nt = norm(title)
+  for i = LevelGuideCharDB.step, math.min(#g.steps, LevelGuideCharDB.step + 6) do
+    for _, q in ipairs(g.steps[i].t or {}) do
+      local k = key(q)
+      if (k == questID or (nt and k == nt)) and not Progress(i)[k] then
+        Progress(i)[k] = true
+        return
+      end
+    end
+  end
+end
+
+------------------------------------------------------------------------
+-- Stato
+------------------------------------------------------------------------
+function ns.GetGuide()
+  return ns.guides[LevelGuideCharDB.guide]
+end
+
+function ns.GetStep(i)
+  local g = ns.GetGuide()
+  if not g then return nil end
+  return g.steps[i or LevelGuideCharDB.step]
+end
+
+function ns.SetStep(i, silent)
+  local g = ns.GetGuide()
+  if not g then return end
+  if i < 1 then i = 1 end
+  if i > #g.steps then
+    -- guida finita: passa alla successiva se c'e'
+    if g.next and ns.guides[g.next] then
+      LevelGuideCharDB.guide = g.next
+      LevelGuideCharDB.step = 1
+      print("|cff33ccffLevelGuide|r: guida completata! Passo a: " .. ns.guides[g.next].title)
+      ns.Refresh()
+      return
+    end
+    i = #g.steps
+  end
+  LevelGuideCharDB.step = i
+  if not silent and ns.UI then ns.UI.Flash() end
+  ns.Refresh()
+end
+
+function ns.Next() ns.SetStep(LevelGuideCharDB.step + 1) end
+function ns.Prev() ns.SetStep(LevelGuideCharDB.step - 1, true) end
+
+-- Salta automaticamente tutti i passi gia' completati
+function ns.AutoAdvance()
+  local g = ns.GetGuide()
+  if not g then return end
+  local i, moved = LevelGuideCharDB.step, false
+  while i <= #g.steps and ns.IsStepDone(g.steps[i], i) == true do
+    i = i + 1
+    moved = true
+  end
+  if moved then ns.SetStep(i) end
+end
+
+function ns.Refresh()
+  if ns.UI then ns.UI.Update() end
+  if ns.Arrow then ns.Arrow.SetTarget(ns.GetStep()) end
+end
+
+------------------------------------------------------------------------
+-- Scelta automatica della guida in base a razza/classe
+------------------------------------------------------------------------
+local function PickGuide()
+  local _, race = UnitRace("player")
+  local _, class = UnitClass("player")
+  for _, id in ipairs(ns.guideOrder) do
+    local g = ns.guides[id]
+    if g.start and (not g.race or g.race == race) and (not g.class or g.class == class) then
+      return id
+    end
+  end
+  return ns.guideOrder[1]
+end
+
+------------------------------------------------------------------------
+-- Eventi
+------------------------------------------------------------------------
+local f = CreateFrame("Frame")
+f:RegisterEvent("ADDON_LOADED")
+f:RegisterEvent("PLAYER_LOGIN")
+f:RegisterEvent("QUEST_LOG_UPDATE")
+f:RegisterEvent("QUEST_TURNED_IN")
+f:RegisterEvent("QUEST_ACCEPTED")
+f:RegisterEvent("PLAYER_LEVEL_UP")
+
+local pending = false
+local function ScheduleCheck()
+  if pending then return end
+  pending = true
+  C_Timer.After(0.3, function()
+    pending = false
+    ScanQuestLog()
+    ns.AutoAdvance()
+    if ns.UI then ns.UI.Update() end
+  end)
+end
+ns.ScheduleCheck = ScheduleCheck
+
+f:SetScript("OnEvent", function(_, event, a1, a2)
+  if event == "ADDON_LOADED" and a1 == ADDON then
+    LevelGuideDB = LevelGuideDB or { arrow = true, scale = 1 }
+    LevelGuideCharDB = LevelGuideCharDB or {}
+  elseif event == "PLAYER_LOGIN" then
+    if not LevelGuideCharDB.guide or not ns.guides[LevelGuideCharDB.guide] then
+      LevelGuideCharDB.guide = PickGuide()
+      LevelGuideCharDB.step = 1
+    end
+    LevelGuideCharDB.step = LevelGuideCharDB.step or 1
+    if ns.UI then ns.UI.Create() end
+    if ns.Arrow then ns.Arrow.Create() end
+    ns.Refresh()
+    ScheduleCheck()
+  elseif event == "QUEST_TURNED_IN" then
+    if a1 then RecordTurnIn(a1) end
+    ScheduleCheck()
+  else
+    ScheduleCheck()
+  end
+end)
+
+------------------------------------------------------------------------
+-- Comandi: /lg oppure /levelguide
+------------------------------------------------------------------------
+SLASH_LEVELGUIDE1 = "/lg"
+SLASH_LEVELGUIDE2 = "/levelguide"
+SlashCmdList.LEVELGUIDE = function(msg)
+  msg = (msg or ""):lower()
+  local cmd, arg = msg:match("^(%S*)%s*(.-)$")
+  if cmd == "" or cmd == "mostra" or cmd == "nascondi" then
+    ns.UI.Toggle()
+  elseif cmd == "avanti" or cmd == "next" then
+    ns.Next()
+  elseif cmd == "indietro" or cmd == "prev" then
+    ns.Prev()
+  elseif cmd == "passo" and tonumber(arg) then
+    ns.SetStep(tonumber(arg), true)
+  elseif cmd == "freccia" then
+    LevelGuideDB.arrow = not LevelGuideDB.arrow
+    ns.Arrow.SetEnabled(LevelGuideDB.arrow)
+    print("|cff33ccffLevelGuide|r: freccia " .. (LevelGuideDB.arrow and "attiva" or "disattivata"))
+  elseif cmd == "guide" then
+    for _, id in ipairs(ns.guideOrder) do print("  " .. id .. " - " .. ns.guides[id].title) end
+  elseif cmd == "guida" and ns.guides[arg] then
+    LevelGuideCharDB.guide = arg
+    LevelGuideCharDB.step = 1
+    ns.Refresh(); ScheduleCheck()
+  elseif cmd == "reset" then
+    LevelGuideCharDB.guide = PickGuide()
+    LevelGuideCharDB.step = 1
+    LevelGuideCharDB.progress = {}
+    ns.Refresh(); ScheduleCheck()
+  else
+    print("|cff33ccffLevelGuide|r comandi:")
+    print("  /lg - mostra/nascondi la guida")
+    print("  /lg avanti | indietro | passo N")
+    print("  /lg freccia - attiva/disattiva la freccia GPS")
+    print("  /lg guide - elenco guide  |  /lg guida <id> - cambia guida")
+    print("  /lg reset - ricomincia dalla guida adatta al personaggio")
+  end
+end

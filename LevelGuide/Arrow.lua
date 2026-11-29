@@ -1,0 +1,139 @@
+-- LevelGuide - Freccia GPS
+-- Punta verso le coordinate del passo corrente usando le coordinate mondo,
+-- quindi funziona anche se la destinazione e' in un'altra zona dello stesso continente.
+
+local ADDON, ns = ...
+local Arrow = {}
+ns.Arrow = Arrow
+
+local ARRIVE_YARDS = 12
+local frame, target
+local targetWorld, targetContinent
+
+local function WorldPos(mapID, x, y)
+  if not (C_Map and C_Map.GetWorldPosFromMapPos and mapID and x and y) then return end
+  local cont, pos = C_Map.GetWorldPosFromMapPos(mapID, CreateVector2D(x / 100, y / 100))
+  if cont and pos then return cont, pos.x, pos.y end
+end
+
+local function PlayerWorldPos()
+  local mapID = C_Map.GetBestMapForUnit("player")
+  if not mapID then return end
+  local p = C_Map.GetPlayerMapPosition(mapID, "player")
+  if not p then return end -- in istanza la posizione non e' disponibile
+  local px, py = p:GetXY()
+  local cont, wx, wy = WorldPos(mapID, px * 100, py * 100)
+  return cont, wx, wy
+end
+
+-- ritorna distanza in yard e angolo relativo alla direzione del personaggio
+local function Compute()
+  if not targetWorld then return end
+  local cont, px, py = PlayerWorldPos()
+  if not cont then return end
+  if cont ~= targetContinent then return nil, nil, true end
+  local dx, dy = targetWorld[1] - px, targetWorld[2] - py -- x = nord, y = ovest
+  local dist = math.sqrt(dx * dx + dy * dy)
+  local angle = math.atan2(dy, dx)                         -- radianti in senso antiorario dal nord
+  local facing = GetPlayerFacing and GetPlayerFacing()
+  if not facing then return dist end
+  return dist, angle - facing
+end
+
+function Arrow.IsArrived(step)
+  if not (step and step.map and step.x) then return false end
+  local cont, tx, ty = WorldPos(step.map, step.x, step.y)
+  local pc, px, py = PlayerWorldPos()
+  if not (cont and pc) or cont ~= pc then return false end
+  local dx, dy = tx - px, ty - py
+  return math.sqrt(dx * dx + dy * dy) <= ARRIVE_YARDS
+end
+
+function Arrow.Create()
+  if frame then return end
+  frame = CreateFrame("Button", "LevelGuideArrow", UIParent)
+  frame:SetSize(56, 70)
+  frame:SetPoint("CENTER", UIParent, "CENTER", 0, 180)
+  frame:SetMovable(true)
+  frame:EnableMouse(true)
+  frame:RegisterForDrag("LeftButton")
+  frame:SetScript("OnDragStart", frame.StartMoving)
+  frame:SetScript("OnDragStop", function(self)
+    self:StopMovingOrSizing()
+    local p, _, rp, x, y = self:GetPoint()
+    LevelGuideDB.arrowPos = { p, rp, x, y }
+  end)
+  if LevelGuideDB.arrowPos then
+    local a = LevelGuideDB.arrowPos
+    frame:ClearAllPoints()
+    frame:SetPoint(a[1], UIParent, a[2], a[3], a[4])
+  end
+
+  frame.tex = frame:CreateTexture(nil, "ARTWORK")
+  frame.tex:SetTexture("Interface\\Minimap\\MinimapArrow")
+  frame.tex:SetSize(48, 48)
+  frame.tex:SetPoint("TOP")
+
+  frame.dist = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  frame.dist:SetPoint("TOP", frame.tex, "BOTTOM", 0, 2)
+
+  local elapsed = 0
+  frame:SetScript("OnUpdate", function(self, e)
+    elapsed = elapsed + e
+    if elapsed < 0.05 then return end
+    elapsed = 0
+    local dist, rel, otherCont = Compute()
+    if otherCont then
+      self.tex:SetVertexColor(0.6, 0.6, 0.6)
+      self.tex:SetRotation(0)
+      self.dist:SetText("Altro continente")
+      return
+    end
+    if not dist then self.dist:SetText("?"); return end
+    if dist <= ARRIVE_YARDS then
+      self.tex:SetVertexColor(0.2, 1, 0.2)
+      self.tex:SetRotation(0)
+      self.dist:SetText("Arrivato!")
+      ns.ScheduleCheck()
+      return
+    end
+    if rel then self.tex:SetRotation(rel) end
+    -- colore: verde se davanti, rosso se dietro
+    local a = rel and math.abs(((rel + math.pi) % (2 * math.pi)) - math.pi) or 0
+    local k = a / math.pi
+    self.tex:SetVertexColor(k, 1 - k * 0.8, 0.2)
+    self.dist:SetText(string.format("%d m", dist * 0.9144)) -- yard -> metri
+  end)
+
+  -- click destro: nasconde la freccia
+  frame:RegisterForClicks("RightButtonUp")
+  frame:SetScript("OnClick", function()
+    LevelGuideDB.arrow = false
+    Arrow.SetEnabled(false)
+    print("|cff33ccffLevelGuide|r: freccia nascosta. Riattivala con /lg freccia")
+  end)
+  frame:Hide()
+end
+
+function Arrow.SetEnabled(on)
+  if not frame then return end
+  if on and targetWorld then frame:Show() else frame:Hide() end
+end
+
+function Arrow.SetTarget(step)
+  target = step
+  targetWorld, targetContinent = nil, nil
+  if step and step.map and step.x then
+    local cont, x, y = WorldPos(step.map, step.x, step.y)
+    if cont then
+      targetContinent, targetWorld = cont, { x, y }
+    end
+    -- integrazione opzionale con TomTom
+    if TomTom and TomTom.AddWaypoint then
+      if Arrow.tomtomUid then TomTom:RemoveWaypoint(Arrow.tomtomUid) end
+      Arrow.tomtomUid = TomTom:AddWaypoint(step.map, step.x / 100, step.y / 100,
+        { title = step.npc or step.name or "LevelGuide", persistent = false, minimap = true, world = true })
+    end
+  end
+  Arrow.SetEnabled(LevelGuideDB.arrow ~= false)
+end
