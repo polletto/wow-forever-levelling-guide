@@ -2,7 +2,7 @@
 ## Title: |cff33ccffLevelGuide|r - Guide di Levelling
 ## Notes: Guide di levelling passo-passo in italiano con freccia GPS. Prima guida: Paladino Non Morto.
 ## Author: simone
-## Version: 0.1.0
+## Version: 0.2.0
 ## SavedVariables: LevelGuideDB
 ## SavedVariablesPerCharacter: LevelGuideCharDB
 

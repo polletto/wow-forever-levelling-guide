@@ -52,7 +52,7 @@ end
 function Arrow.Create()
   if frame then return end
   frame = CreateFrame("Button", "LevelGuideArrow", UIParent)
-  frame:SetSize(56, 70)
+  frame:SetSize(60, 90)
   frame:SetPoint("CENTER", UIParent, "CENTER", 0, 180)
   frame:SetMovable(true)
   frame:EnableMouse(true)
@@ -69,13 +69,29 @@ function Arrow.Create()
     frame:SetPoint(a[1], UIParent, a[2], a[3], a[4])
   end
 
+  -- alone scuro dietro la freccia
+  frame.glow = frame:CreateTexture(nil, "BACKGROUND")
+  frame.glow:SetTexture("Interface\\Buttons\\WHITE8X8")
+  frame.glow:SetVertexColor(0.05, 0.06, 0.08, 0.6)
+  frame.glow:SetSize(46, 46)
+  frame.glow:SetPoint("TOP", 0, -4)
+  if frame.glow.SetMask then frame.glow:SetMask("Interface\\CharacterFrame\\TempPortraitAlphaMask") end
+
   frame.tex = frame:CreateTexture(nil, "ARTWORK")
   frame.tex:SetTexture("Interface\\Minimap\\MinimapArrow")
-  frame.tex:SetSize(48, 48)
-  frame.tex:SetPoint("TOP")
+  frame.tex:SetSize(54, 54)
+  frame.tex:SetPoint("CENTER", frame.glow, "CENTER")
 
-  frame.dist = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  frame.dist:SetPoint("TOP", frame.tex, "BOTTOM", 0, 2)
+  frame.dist = frame:CreateFontString(nil, "OVERLAY")
+  frame.dist:SetFont("Fonts\\ARIALN.TTF", 15, "OUTLINE")
+  frame.dist:SetPoint("TOP", frame.glow, "BOTTOM", 0, -3)
+
+  frame.label = frame:CreateFontString(nil, "OVERLAY")
+  frame.label:SetFont("Fonts\\ARIALN.TTF", 11, "OUTLINE")
+  frame.label:SetPoint("TOP", frame.dist, "BOTTOM", 0, -1)
+  frame.label:SetTextColor(0.55, 0.58, 0.65)
+  frame.label:SetWidth(180)
+  frame.label:SetWordWrap(false)
 
   local elapsed = 0
   frame:SetScript("OnUpdate", function(self, e)
@@ -91,7 +107,7 @@ function Arrow.Create()
     end
     if not dist then self.dist:SetText("?"); return end
     if dist <= ARRIVE_YARDS then
-      self.tex:SetVertexColor(0.2, 1, 0.2)
+      self.tex:SetVertexColor(0.3, 0.85, 0.4)
       self.tex:SetRotation(0)
       self.dist:SetText("Arrivato!")
       ns.ScheduleCheck()
@@ -100,8 +116,8 @@ function Arrow.Create()
     if rel then self.tex:SetRotation(rel) end
     -- colore: verde se davanti, rosso se dietro
     local a = rel and math.abs(((rel + math.pi) % (2 * math.pi)) - math.pi) or 0
-    local k = a / math.pi
-    self.tex:SetVertexColor(k, 1 - k * 0.8, 0.2)
+    local k = a / math.pi -- 0 = davanti (azzurro), 1 = dietro (arancione)
+    self.tex:SetVertexColor(0.2 + 0.8 * k, 0.72 - 0.17 * k, 1 - 0.75 * k)
     self.dist:SetText(string.format("%d m", dist * 0.9144)) -- yard -> metri
   end)
 
@@ -122,6 +138,10 @@ end
 
 function Arrow.SetTarget(step)
   target = step
+  if frame then
+    local name = step and (step.npc or step.zone) or ""
+    frame.label:SetText((name:gsub(" / .*", "")))
+  end
   targetWorld, targetContinent = nil, nil
   if step and step.map and step.x then
     local cont, x, y = WorldPos(step.map, step.x, step.y)

@@ -1,67 +1,146 @@
--- LevelGuide - Finestra della guida
+-- LevelGuide - Finestra della guida (stile moderno: flat, scuro, bordi sottili)
 
 local ADDON, ns = ...
 local UI = {}
 ns.UI = UI
 
-local frame
-local WIDTH = 340
+local WHITE = "Interface\\Buttons\\WHITE8X8"
+local FONT = "Fonts\\ARIALN.TTF"
+local FONT_TITLE = "Fonts\\FRIZQT__.TTF"
+local WIDTH = 330
 
-local COLORS = {
-  a    = "|cffffd100",  -- accetta
-  c    = "|cffff8040",  -- completa
-  t    = "|cff40ff40",  -- consegna
-  done = "|cff808080",
-  info = "|cffbbbbbb",
+-- palette
+local C = {
+  bg      = { 0.05, 0.06, 0.08, 0.92 },
+  header  = { 0.09, 0.10, 0.13, 0.98 },
+  border  = { 0, 0, 0, 1 },
+  accent  = { 0.20, 0.72, 1.00 },
+  muted   = { 0.55, 0.58, 0.65 },
+  barBg   = { 0.12, 0.13, 0.16, 1 },
 }
+local HEX = {
+  a    = "ffd34d", -- accetta
+  c    = "ff8a3d", -- completa
+  t    = "4cd964", -- consegna
+  done = "6b6f78",
+  text = "e6e8ee",
+  info = "8f96a3",
+  lvl  = "c58bff",
+}
+local function col(hex, s) return "|cff" .. hex .. s .. "|r" end
+-- quadratino colorato (texture, cosi' non dipende dai glifi del font)
+local function dot(hex)
+  local r, g, b = tonumber(hex:sub(1, 2), 16), tonumber(hex:sub(3, 4), 16), tonumber(hex:sub(5, 6), 16)
+  return string.format("|T%s:7:7:0:0:8:8:0:8:0:8:%d:%d:%d|t", "Interface\\Buttons\\WHITE8X8", r, g, b)
+end
 
-local function Line(label, color, quests, stepIndex, kind)
-  if not quests or #quests == 0 then return nil end
-  local parts = {}
+local frame
+
+------------------------------------------------------------------------
+-- Helper grafici
+------------------------------------------------------------------------
+local function Fill(parent, layer, c)
+  local t = parent:CreateTexture(nil, layer or "BACKGROUND")
+  t:SetTexture(WHITE)
+  t:SetVertexColor(c[1], c[2], c[3], c[4] or 1)
+  return t
+end
+
+-- bordo da 1 pixel
+local function Border(f, c)
+  c = c or C.border
+  local function edge() return Fill(f, "BORDER", c) end
+  local t, b, l, r = edge(), edge(), edge(), edge()
+  t:SetPoint("TOPLEFT", -1, 1);    t:SetPoint("TOPRIGHT", 1, 1);       t:SetHeight(1)
+  b:SetPoint("BOTTOMLEFT", -1, -1); b:SetPoint("BOTTOMRIGHT", 1, -1);  b:SetHeight(1)
+  l:SetPoint("TOPLEFT", -1, 1);    l:SetPoint("BOTTOMLEFT", -1, -1);   l:SetWidth(1)
+  r:SetPoint("TOPRIGHT", 1, 1);    r:SetPoint("BOTTOMRIGHT", 1, -1);   r:SetWidth(1)
+end
+
+local function Text(parent, size, font, flags)
+  local fs = parent:CreateFontString(nil, "OVERLAY")
+  fs:SetFont(font or FONT, size, flags or "")
+  fs:SetShadowOffset(1, -1)
+  fs:SetShadowColor(0, 0, 0, 0.8)
+  fs:SetJustifyH("LEFT")
+  return fs
+end
+
+-- pulsante flat con icona testuale
+local function FlatButton(parent, label, tip, onClick)
+  local b = CreateFrame("Button", nil, parent)
+  b:SetSize(22, 18)
+  b.bg = Fill(b, "BACKGROUND", { 1, 1, 1, 0.06 })
+  b.bg:SetAllPoints()
+  b.txt = Text(b, 12, FONT, "")
+  b.txt:SetPoint("CENTER", 0, 0)
+  b.txt:SetText(label)
+  b.txt:SetTextColor(C.muted[1], C.muted[2], C.muted[3])
+  b:SetScript("OnEnter", function(self)
+    self.bg:SetVertexColor(C.accent[1], C.accent[2], C.accent[3], 0.35)
+    self.txt:SetTextColor(1, 1, 1)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(tip, 1, 1, 1); GameTooltip:Show()
+  end)
+  b:SetScript("OnLeave", function(self)
+    self.bg:SetVertexColor(1, 1, 1, 0.06)
+    self.txt:SetTextColor(C.muted[1], C.muted[2], C.muted[3])
+    GameTooltip:Hide()
+  end)
+  b:SetScript("OnClick", onClick)
+  return b
+end
+
+------------------------------------------------------------------------
+-- Testo del passo
+------------------------------------------------------------------------
+local ICON_OK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12:0:0|t"
+
+local function QuestLines(lines, label, hex, quests, stepIndex, kind)
+  if not quests or #quests == 0 then return end
   for _, q in ipairs(quests) do
     local name = type(q) == "number" and ("Quest #" .. q) or q
     local st = ns.QuestState(stepIndex, q)
     local ok = (kind == "a" and st) or (kind == "c" and (st == "complete" or st == "done")) or (kind == "t" and st == "done")
     if ok then
-      table.insert(parts, COLORS.done .. "|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t " .. name .. "|r")
+      table.insert(lines, ICON_OK .. " " .. col(HEX.done, label .. "  " .. name))
     else
-      table.insert(parts, "|cffffffff" .. name .. "|r")
+      table.insert(lines, dot(hex) .. " " .. col(hex, label) .. "  " .. col(HEX.text, name)) -- ■
     end
   end
-  return color .. label .. "|r " .. table.concat(parts, ", ")
 end
 
-local function StepText(step, i)
+local function StepLines(step, i)
   local lines = {}
-  local function add(l) if l then table.insert(lines, l) end end
-  add(Line("Accetta:", COLORS.a, step.a, i, "a"))
-  add(Line("Completa:", COLORS.c, step.c, i, "c"))
-  add(Line("Consegna:", COLORS.t, step.t, i, "t"))
-  if step.lvl then add(COLORS.c .. "Livella fino al " .. step.lvl .. "|r") end
-  if step.text then add("|cffffffff" .. step.text .. "|r") end
-  local where = {}
-  if step.npc then table.insert(where, step.npc) end
-  if step.x then table.insert(where, string.format("(%.1f, %.1f)", step.x, step.y)) end
-  if #where > 0 then add(COLORS.info .. table.concat(where, " ") .. "|r") end
+  QuestLines(lines, "Accetta", HEX.a, step.a, i, "a")
+  QuestLines(lines, "Completa", HEX.c, step.c, i, "c")
+  QuestLines(lines, "Consegna", HEX.t, step.t, i, "t")
+  if step.lvl then table.insert(lines, dot(HEX.lvl) .. " " .. col(HEX.lvl, "Livello") .. "  " .. col(HEX.text, "raggiungi il " .. step.lvl)) end
   return table.concat(lines, "\n")
 end
 
+local function Summary(step)
+  local n = 0
+  for _, k in ipairs({ "a", "c", "t" }) do n = n + (step[k] and #step[k] or 0) end
+  local first = (step.t and step.t[1] and ("Consegna " .. step.t[1]))
+    or (step.c and step.c[1] and ("Completa " .. step.c[1]))
+    or (step.a and step.a[1] and ("Accetta " .. step.a[1]))
+    or step.text or step.npc or ""
+  if n > 1 then first = first .. "  (+" .. (n - 1) .. ")" end
+  return first
+end
+
+------------------------------------------------------------------------
+-- Creazione finestra
+------------------------------------------------------------------------
 function UI.Create()
   if frame then return end
-  frame = CreateFrame("Frame", "LevelGuideFrame", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
-  frame:SetSize(WIDTH, 150)
+  frame = CreateFrame("Frame", "LevelGuideFrame", UIParent)
+  frame:SetSize(WIDTH, 160)
   frame:SetPoint("RIGHT", UIParent, "RIGHT", -60, 120)
-  frame:SetBackdrop({
-    bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-    edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-    tile = true, tileSize = 16, edgeSize = 14,
-    insets = { left = 3, right = 3, top = 3, bottom = 3 },
-  })
-  frame:SetBackdropColor(0, 0, 0, 0.75)
-  frame:SetBackdropBorderColor(0.2, 0.8, 1, 0.9)
+  frame:SetFrameStrata("MEDIUM")
+  frame:SetClampedToScreen(true)
   frame:SetMovable(true)
   frame:EnableMouse(true)
-  frame:SetClampedToScreen(true)
   frame:RegisterForDrag("LeftButton")
   frame:SetScript("OnDragStart", frame.StartMoving)
   frame:SetScript("OnDragStop", function(self)
@@ -76,49 +155,89 @@ function UI.Create()
   end
   frame:SetScale(LevelGuideDB.scale or 1)
 
-  frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  frame.title:SetPoint("TOPLEFT", 10, -9)
-  frame.title:SetPoint("RIGHT", -70, 0)
-  frame.title:SetJustifyH("LEFT")
+  local bg = Fill(frame, "BACKGROUND", C.bg); bg:SetAllPoints()
+  Border(frame)
 
-  frame.counter = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  frame.counter:SetPoint("TOPRIGHT", -10, -10)
+  -- barra laterale colorata
+  frame.accent = Fill(frame, "ARTWORK", { C.accent[1], C.accent[2], C.accent[3], 1 })
+  frame.accent:SetPoint("TOPLEFT"); frame.accent:SetPoint("BOTTOMLEFT"); frame.accent:SetWidth(2)
 
-  frame.zone = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  frame.zone:SetPoint("TOPLEFT", frame.title, "BOTTOMLEFT", 0, -3)
-  frame.zone:SetTextColor(0.6, 0.85, 1)
+  -- header
+  local header = CreateFrame("Frame", nil, frame)
+  header:SetPoint("TOPLEFT"); header:SetPoint("TOPRIGHT"); header:SetHeight(24)
+  local hbg = Fill(header, "BACKGROUND", C.header); hbg:SetAllPoints()
+  frame.header = header
 
-  frame.body = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  frame.body:SetPoint("TOPLEFT", frame.zone, "BOTTOMLEFT", 0, -6)
-  frame.body:SetWidth(WIDTH - 20)
-  frame.body:SetJustifyH("LEFT")
-  frame.body:SetSpacing(2)
+  frame.title = Text(header, 12, FONT_TITLE, "")
+  frame.title:SetPoint("LEFT", 10, 0)
+  frame.title:SetTextColor(1, 1, 1)
 
-  frame.nextText = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-  frame.nextText:SetPoint("TOPLEFT", frame.body, "BOTTOMLEFT", 0, -8)
-  frame.nextText:SetWidth(WIDTH - 80)
-  frame.nextText:SetJustifyH("LEFT")
+  frame.counter = Text(header, 11, FONT)
+  frame.counter:SetTextColor(C.muted[1], C.muted[2], C.muted[3])
 
-  local function Btn(label, onClick, tip)
-    local b = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-    b:SetSize(28, 20)
-    b:SetText(label)
-    b:SetScript("OnClick", onClick)
-    b:SetScript("OnEnter", function(self)
-      GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(tip); GameTooltip:Show()
-    end)
-    b:SetScript("OnLeave", GameTooltip_Hide)
-    return b
-  end
-  frame.nextBtn = Btn(">", ns.Next, "Passo successivo")
-  frame.nextBtn:SetPoint("BOTTOMRIGHT", -8, 8)
-  frame.prevBtn = Btn("<", ns.Prev, "Passo precedente")
+  frame.closeBtn = FlatButton(header, "x", "Nascondi (/lg per riaprire)", function() UI.Toggle() end)
+  frame.closeBtn:SetPoint("RIGHT", -4, 0)
+  frame.nextBtn = FlatButton(header, ">", "Passo successivo", ns.Next)
+  frame.nextBtn:SetPoint("RIGHT", frame.closeBtn, "LEFT", -3, 0)
+  frame.prevBtn = FlatButton(header, "<", "Passo precedente", ns.Prev)
   frame.prevBtn:SetPoint("RIGHT", frame.nextBtn, "LEFT", -2, 0)
+  frame.counter:SetPoint("RIGHT", frame.prevBtn, "LEFT", -8, 0)
 
-  -- lampeggio quando il passo cambia
-  frame.flash = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
+  -- barra di avanzamento della guida
+  local bar = CreateFrame("StatusBar", nil, frame)
+  bar:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, 0)
+  bar:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", 0, 0)
+  bar:SetHeight(2)
+  bar:SetStatusBarTexture(WHITE)
+  bar:SetStatusBarColor(C.accent[1], C.accent[2], C.accent[3])
+  local barBg = Fill(bar, "BACKGROUND", C.barBg); barBg:SetAllPoints()
+  frame.bar = bar
+
+  -- zona / range livelli
+  frame.zone = Text(frame, 11, FONT)
+  frame.zone:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 12, -8)
+  frame.zone:SetTextColor(C.accent[1], C.accent[2], C.accent[3])
+
+  frame.range = Text(frame, 11, FONT)
+  frame.range:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", -10, -8)
+  frame.range:SetJustifyH("RIGHT")
+  frame.range:SetTextColor(C.muted[1], C.muted[2], C.muted[3])
+
+  -- obiettivi
+  frame.body = Text(frame, 13, FONT)
+  frame.body:SetPoint("TOPLEFT", frame.zone, "BOTTOMLEFT", 0, -6)
+  frame.body:SetWidth(WIDTH - 24)
+  frame.body:SetSpacing(3)
+
+  -- nota
+  frame.note = Text(frame, 12, FONT)
+  frame.note:SetPoint("TOPLEFT", frame.body, "BOTTOMLEFT", 0, -6)
+  frame.note:SetWidth(WIDTH - 24)
+  frame.note:SetTextColor(0.85, 0.87, 0.92)
+  frame.note:SetSpacing(2)
+
+  -- NPC + coordinate
+  frame.where = Text(frame, 11, FONT)
+  frame.where:SetPoint("TOPLEFT", frame.note, "BOTTOMLEFT", 0, -6)
+  frame.where:SetWidth(WIDTH - 24)
+  frame.where:SetTextColor(C.muted[1], C.muted[2], C.muted[3])
+
+  -- separatore + passo successivo
+  frame.sep = Fill(frame, "ARTWORK", { 1, 1, 1, 0.07 })
+  frame.sep:SetHeight(1)
+  frame.sep:SetPoint("TOPLEFT", frame.where, "BOTTOMLEFT", 0, -8)
+  frame.sep:SetPoint("RIGHT", frame, "RIGHT", -10, 0)
+
+  frame.nextText = Text(frame, 11, FONT)
+  frame.nextText:SetPoint("TOPLEFT", frame.sep, "BOTTOMLEFT", 0, -6)
+  frame.nextText:SetWidth(WIDTH - 24)
+  frame.nextText:SetWordWrap(false)
+  frame.nextText:SetTextColor(0.45, 0.48, 0.54)
+
+  -- lampeggio sul cambio passo
+  frame.flash = Fill(frame, "ARTWORK", { C.accent[1], C.accent[2], C.accent[3], 0 })
   frame.flash:SetAllPoints()
-  frame.flash:SetColorTexture(0.2, 0.8, 1, 0)
+  frame.flash:SetBlendMode("ADD")
 
   if LevelGuideDB.hidden then frame:Hide() end
 end
@@ -126,11 +245,10 @@ end
 function UI.Flash()
   if not frame then return end
   local t = 0
-  frame.flash:SetAlpha(1)
   frame:SetScript("OnUpdate", function(self, e)
     t = t + e
-    local a = math.max(0, 0.35 - t)
-    self.flash:SetColorTexture(0.2, 0.8, 1, a)
+    local a = math.max(0, 0.18 - t * 0.4)
+    self.flash:SetVertexColor(C.accent[1], C.accent[2], C.accent[3], a)
     if a <= 0 then self:SetScript("OnUpdate", nil) end
   end)
   PlaySound(SOUNDKIT and SOUNDKIT.IG_QUEST_LIST_SELECT or 875)
@@ -141,24 +259,40 @@ function UI.Update()
   local g = ns.GetGuide()
   if not g then
     frame.title:SetText("LevelGuide")
-    frame.body:SetText("Nessuna guida per questo personaggio.\n/lg guide per l'elenco.")
+    frame.body:SetText("Nessuna guida per questo personaggio.\nScrivi /lg guide per l'elenco.")
     return
   end
   local i = LevelGuideCharDB.step
   local step = g.steps[i]
+
   frame.title:SetText(g.title)
-  frame.counter:SetText(i .. "/" .. #g.steps)
-  frame.zone:SetText((step.zone or g.zone or "") .. (step.range and ("  |cffaaaaaa[" .. step.range .. "]|r") or ""))
-  frame.body:SetText(StepText(step, i))
+  frame.counter:SetText(i .. " / " .. #g.steps)
+  frame.bar:SetMinMaxValues(0, #g.steps)
+  frame.bar:SetValue(i - 1)
+  frame.zone:SetText((step.zone or g.zone or ""):upper())
+  frame.range:SetText(step.range and ("Lv " .. step.range) or ("Lv " .. UnitLevel("player")))
+
+  local body = StepLines(step, i)
+  frame.body:SetText(body)
+  frame.body:SetShown(body ~= "")
+
+  frame.note:SetText(step.text or "")
+
+  local where = {}
+  if step.npc then table.insert(where, step.npc) end
+  if step.x then table.insert(where, string.format("%.1f, %.1f", step.x, step.y)) end
+  frame.where:SetText(#where > 0 and table.concat(where, "  \194\183  ") or "") -- ⌖
+
   local nxt = g.steps[i + 1]
-  if nxt then
-    local s = StepText(nxt, i + 1):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", ""):gsub("\n", " - ")
-    frame.nextText:SetText("Poi: " .. s)
-  else
-    frame.nextText:SetText("")
-  end
-  local h = 40 + frame.zone:GetStringHeight() + frame.body:GetStringHeight() + frame.nextText:GetStringHeight() + 20
-  frame:SetHeight(math.max(110, h))
+  frame.nextText:SetText(nxt and ("POI  \194\183  " .. Summary(nxt)) or "Ultimo passo della guida")
+
+  local h = 24 + 2 + 8
+    + frame.zone:GetStringHeight() + 6
+    + (body ~= "" and frame.body:GetStringHeight() or 0) + 6
+    + frame.note:GetStringHeight() + 6
+    + frame.where:GetStringHeight() + 8 + 1 + 6
+    + frame.nextText:GetStringHeight() + 10
+  frame:SetHeight(math.max(100, h))
 end
 
 function UI.Toggle()
