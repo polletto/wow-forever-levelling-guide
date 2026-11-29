@@ -1,7 +1,12 @@
 # LevelGuide — guide di levelling per WoW Forever
 
 Addon in italiano con guide passo-passo e **freccia GPS** che ti porta al prossimo NPC o obiettivo.
-Prima guida: **Paladino Non Morto** (Tirisfal Glades 1-12, Silverpine Forest 12-20).
+Prima guida: **Paladino Non Morto 1-40**, divisa per zone che si concatenano da sole:
+Tirisfal Glades (1-12) → Silverpine Forest (12-20) → Ashenvale (20-27) → Hillsbrad Foothills (23-32)
+→ Thousand Needles (26-35) → Alterac Mountains (33-40) → Desolace (33-40) → Arathi Highlands (34-40).
+
+Stile grafico ispirato a [Daylight UI](https://www.daylightui.com/): scuro morbido, accento nel colore della classe,
+obiettivi completati in oro, la guida si dissolve in combattimento.
 
 Percorso ispirato alla guida di [Taverne Eternelle](https://www.taverne-eternelle.fr/en/leveling-guide/undead/paladin/).
 
@@ -56,4 +61,4 @@ ns.RegisterGuide({
 })
 ```
 
-ID mappe utili: Tirisfal 1420, Silverpine 1421, Undercity 1458, Hillsbrad 1424, Barrens 1413, Orgrimmar 1454.
+ID mappe utili: Tirisfal 1420, Silverpine 1421, Undercity 1458, Hillsbrad 1424, Alterac 1416, Arathi 1417, Ashenvale 1440, Thousand Needles 1441, Desolace 1443, Barrens 1413, Orgrimmar 1454.

@@ -51,6 +51,9 @@ end
 
 function Arrow.Create()
   if frame then return end
+  local _, class = UnitClass("player")
+  local cc = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+  Arrow.color = cc and { cc.r, cc.g, cc.b } or { 0.96, 0.55, 0.73 }
   frame = CreateFrame("Button", "LevelGuideArrow", UIParent)
   frame:SetSize(60, 90)
   frame:SetPoint("CENTER", UIParent, "CENTER", 0, 180)
@@ -72,7 +75,7 @@ function Arrow.Create()
   -- alone scuro dietro la freccia
   frame.glow = frame:CreateTexture(nil, "BACKGROUND")
   frame.glow:SetTexture("Interface\\Buttons\\WHITE8X8")
-  frame.glow:SetVertexColor(0.05, 0.06, 0.08, 0.6)
+  frame.glow:SetVertexColor(0.078, 0.078, 0.090, 0.55)
   frame.glow:SetSize(46, 46)
   frame.glow:SetPoint("TOP", 0, -4)
   if frame.glow.SetMask then frame.glow:SetMask("Interface\\CharacterFrame\\TempPortraitAlphaMask") end
@@ -107,7 +110,7 @@ function Arrow.Create()
     end
     if not dist then self.dist:SetText("?"); return end
     if dist <= ARRIVE_YARDS then
-      self.tex:SetVertexColor(0.3, 0.85, 0.4)
+      self.tex:SetVertexColor(0.95, 0.76, 0.30) -- oro: arrivato
       self.tex:SetRotation(0)
       self.dist:SetText("Arrivato!")
       ns.ScheduleCheck()
@@ -116,8 +119,10 @@ function Arrow.Create()
     if rel then self.tex:SetRotation(rel) end
     -- colore: verde se davanti, rosso se dietro
     local a = rel and math.abs(((rel + math.pi) % (2 * math.pi)) - math.pi) or 0
-    local k = a / math.pi -- 0 = davanti (azzurro), 1 = dietro (arancione)
-    self.tex:SetVertexColor(0.2 + 0.8 * k, 0.72 - 0.17 * k, 1 - 0.75 * k)
+    -- davanti = colore di classe, dietro = oro caldo
+    local k = a / math.pi
+    local c = Arrow.color
+    self.tex:SetVertexColor(c[1] + (0.95 - c[1]) * k, c[2] + (0.76 - c[2]) * k, c[3] + (0.30 - c[3]) * k)
     self.dist:SetText(string.format("%d m", dist * 0.9144)) -- yard -> metri
   end)
 
@@ -129,6 +134,10 @@ function Arrow.Create()
     print("|cff33ccffLevelGuide|r: freccia nascosta. Riattivala con /lg freccia")
   end)
   frame:Hide()
+end
+
+function Arrow.Fade(alpha)
+  if frame and frame:IsShown() then UIFrameFadeIn(frame, 0.4, frame:GetAlpha(), alpha) end
 end
 
 function Arrow.SetEnabled(on)

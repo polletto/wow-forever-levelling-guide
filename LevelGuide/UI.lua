@@ -10,11 +10,13 @@ local FONT_TITLE = "Fonts\\FRIZQT__.TTF"
 local WIDTH = 330
 
 -- palette
+-- stile ispirato a Daylight UI: scuro morbido (#141417), niente bordi duri,
+-- accento nel colore della classe, obiettivi completati che diventano oro.
 local C = {
-  bg      = { 0.05, 0.06, 0.08, 0.92 },
-  header  = { 0.09, 0.10, 0.13, 0.98 },
-  border  = { 0, 0, 0, 1 },
-  accent  = { 0.20, 0.72, 1.00 },
+  bg      = { 0.078, 0.078, 0.090, 0.82 },   -- #141417
+  header  = { 0.105, 0.105, 0.122, 0.90 },
+  border  = { 1, 1, 1, 0.05 },
+  accent  = { 0.96, 0.55, 0.73 },              -- sovrascritto col colore di classe
   muted   = { 0.55, 0.58, 0.65 },
   barBg   = { 0.12, 0.13, 0.16, 1 },
 }
@@ -22,7 +24,7 @@ local HEX = {
   a    = "ffd34d", -- accetta
   c    = "ff8a3d", -- completa
   t    = "4cd964", -- consegna
-  done = "6b6f78",
+  done = "f2c14e", -- oro: obiettivo fatto
   text = "e6e8ee",
   info = "8f96a3",
   lvl  = "c58bff",
@@ -155,11 +157,23 @@ function UI.Create()
   end
   frame:SetScale(LevelGuideDB.scale or 1)
 
+  -- colore di classe come accento
+  local _, class = UnitClass("player")
+  local cc = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+  if cc then C.accent = { cc.r, cc.g, cc.b } end
+
+  -- ombra morbida attorno alla finestra
+  for i = 1, 4 do
+    local sh = Fill(frame, "BACKGROUND", { 0, 0, 0, 0.10 })
+    sh:SetPoint("TOPLEFT", -i * 2, i * 2)
+    sh:SetPoint("BOTTOMRIGHT", i * 2, -i * 2)
+    sh:SetDrawLayer("BACKGROUND", -8)
+  end
   local bg = Fill(frame, "BACKGROUND", C.bg); bg:SetAllPoints()
   Border(frame)
 
   -- barra laterale colorata
-  frame.accent = Fill(frame, "ARTWORK", { C.accent[1], C.accent[2], C.accent[3], 1 })
+  frame.accent = Fill(frame, "ARTWORK", { C.accent[1], C.accent[2], C.accent[3], 0.9 })
   frame.accent:SetPoint("TOPLEFT"); frame.accent:SetPoint("BOTTOMLEFT"); frame.accent:SetWidth(2)
 
   -- header
@@ -239,11 +253,30 @@ function UI.Create()
   frame.flash:SetAllPoints()
   frame.flash:SetBlendMode("ADD")
 
+  -- in combattimento la guida si dissolve (come Daylight), poi riappare
+  local fader = CreateFrame("Frame")
+  fader:RegisterEvent("PLAYER_REGEN_DISABLED")
+  fader:RegisterEvent("PLAYER_REGEN_ENABLED")
+  fader:SetScript("OnEvent", function(_, ev)
+    if not frame:IsShown() then return end
+    if ev == "PLAYER_REGEN_DISABLED" then
+      UIFrameFadeOut(frame, 0.4, frame:GetAlpha(), 0.15)
+      if ns.Arrow and ns.Arrow.Fade then ns.Arrow.Fade(0.35) end
+    else
+      UIFrameFadeIn(frame, 0.6, frame:GetAlpha(), 1)
+      if ns.Arrow and ns.Arrow.Fade then ns.Arrow.Fade(1) end
+    end
+  end)
+
   if LevelGuideDB.hidden then frame:Hide() end
 end
 
 function UI.Flash()
   if not frame then return end
+  -- il contenuto del nuovo passo appare in dissolvenza
+  if not InCombatLockdown() then
+    for _, fs in ipairs({ frame.body, frame.note, frame.where }) do UIFrameFadeIn(fs, 0.35, 0, 1) end
+  end
   local t = 0
   frame:SetScript("OnUpdate", function(self, e)
     t = t + e

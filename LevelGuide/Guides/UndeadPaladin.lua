@@ -240,6 +240,6 @@ ns.RegisterGuide({
     at(HADREC, { zone = "Il Sepolcro", t = { "Ambermill Investigations" }, a = { "The Weaver" } }),
     S(63.4, 64.3, { zone = "Ambermill", c = { "The Weaver" }, text = "Il bastone di Ataeric." }),
     at(HADREC, { zone = "Il Sepolcro", t = { "The Weaver" },
-      text = "Fine della guida 12-20. Prossime zone (in arrivo): Hillsbrad, Ashenvale, Thousand Needles..." }),
+      text = "Fine di Silverpine. Prossima tappa: Ashenvale." }),
   },
 })
