@@ -16,7 +16,7 @@ Percorso ispirato alla guida di [Taverne Eternelle](https://www.taverne-eternell
    (es. `_classic_era_` o la cartella del client Forever).
 2. Avvia il gioco e abilita **LevelGuide** nella lista AddOn.
 3. Se risulta "non aggiornato": in chat scrivi `/dump select(4, GetBuildInfo())`
-   e metti quel numero in `## Interface:` dentro `LevelGuide.toc`.
+   e metti quel numero in `## Interface:` dentro `LevelGuide.toc` (ora c'è 16001, il valore riportato per Forever).
 
 ## Uso
 

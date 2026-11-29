@@ -32,18 +32,37 @@ ns.norm = norm
 local questLog = {}   -- chiave (nome normalizzato e ID) -> { complete = bool, id, title }
 local idToTitle = {}
 
+-- Forever usa le API "moderne" (C_QuestLog.GetInfo); Classic Era usa GetQuestLogTitle.
+local function QuestEntry(i)
+  if C_QuestLog and C_QuestLog.GetInfo then
+    local info = C_QuestLog.GetInfo(i)
+    if not info then return nil end
+    local done = info.questID and C_QuestLog.IsComplete and C_QuestLog.IsComplete(info.questID)
+    return info.title, info.isHeader, done, info.questID
+  elseif GetQuestLogTitle then
+    local title, _, _, isHeader, _, isComplete, _, id = GetQuestLogTitle(i)
+    return title, isHeader, (isComplete == 1 or isComplete == true), id
+  end
+end
+
+local function NumEntries()
+  if C_QuestLog and C_QuestLog.GetNumQuestLogEntries then
+    return (C_QuestLog.GetNumQuestLogEntries())
+  elseif GetNumQuestLogEntries then
+    return (GetNumQuestLogEntries())
+  end
+  return 0
+end
+
 local function ScanQuestLog()
   wipe(questLog)
-  local i = 1
-  while true do
-    local title, _, _, isHeader, _, isComplete, _, id = GetQuestLogTitle(i)
-    if not title then break end
-    if not isHeader then
-      local e = { complete = (isComplete == 1 or isComplete == true), id = id, title = title }
+  for i = 1, NumEntries() do
+    local title, isHeader, complete, id = QuestEntry(i)
+    if title and not isHeader then
+      local e = { complete = complete and true or false, id = id, title = title }
       questLog[norm(title)] = e
       if id then questLog[id] = e; idToTitle[id] = title end
     end
-    i = i + 1
   end
 end
 ns.ScanQuestLog = ScanQuestLog
@@ -102,7 +121,10 @@ local function RecordTurnIn(questID)
   local g = ns.GetGuide()
   if not g then return end
   local title = idToTitle[questID]
-  if not title and C_QuestLog and C_QuestLog.GetQuestInfo then title = C_QuestLog.GetQuestInfo(questID) end
+  if not title and C_QuestLog then
+    local get = C_QuestLog.GetTitleForQuestID or C_QuestLog.GetQuestInfo
+    if get then title = get(questID) end
+  end
   local nt = norm(title)
   for i = LevelGuideCharDB.step, math.min(#g.steps, LevelGuideCharDB.step + 6) do
     for _, q in ipairs(g.steps[i].t or {}) do
