@@ -20,6 +20,10 @@ Percorso ispirato alla guida di [Taverne Eternelle](https://www.taverne-eternell
 
 ## Uso
 
+- **Al login** l'addon legge il livello del personaggio, le quest già completate e quelle nel registro,
+  e ti porta al primo passo ancora da fare del percorso (come RestedXP). I passi troppo bassi
+  per il tuo livello (grigi) vengono saltati.
+
 - La finestra mostra il passo corrente: **Accetta** (giallo), **Completa** (arancione), **Consegna** (verde),
   con NPC e coordinate. Sotto c'è un'anteprima del passo successivo.
 - Il passo avanza **da solo** quando accetti, completi o consegni le quest indicate, quando sali al livello
@@ -36,6 +40,8 @@ Percorso ispirato alla guida di [Taverne Eternelle](https://www.taverne-eternell
 | `/lg freccia` | attiva/disattiva la freccia GPS |
 | `/lg guide` | elenco guide |
 | `/lg guida <id>` | cambia guida |
+| `/lg trova` | cerca il primo passo da fare (livello + quest completate) |
+| `/lg auto` | attiva/disattiva la ricerca automatica al login |
 | `/lg reset` | ricomincia dalla guida adatta al personaggio |
 
 ## Limiti noti

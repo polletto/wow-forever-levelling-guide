@@ -66,8 +66,10 @@ local function ScanQuestLog()
   end
 end
 ns.ScanQuestLog = ScanQuestLog
+ns.questLog = questLog
 
 local function key(q) return type(q) == "number" and q or norm(q) end
+ns.key = key
 
 -- progressi del passo: consegne registrate mentre il passo era attivo
 local function Progress(i)
@@ -78,6 +80,14 @@ local function Progress(i)
 end
 
 local function TurnedInHere(i, q) return Progress(i)[key(q)] end
+
+-- usato dalla ricerca al login per segnare le consegne gia' fatte in passato
+function ns.MarkTurnedIn(guideId, i, q)
+  LevelGuideCharDB.progress = LevelGuideCharDB.progress or {}
+  local k = guideId .. ":" .. i
+  LevelGuideCharDB.progress[k] = LevelGuideCharDB.progress[k] or {}
+  LevelGuideCharDB.progress[k][key(q)] = true
+end
 
 function ns.QuestState(i, q)
   local k = key(q)
@@ -194,6 +204,7 @@ end
 -- Scelta automatica della guida in base a razza/classe
 ------------------------------------------------------------------------
 local function PickGuide()
+  if ns.PickStartGuide then return ns.PickStartGuide() end
   local _, race = UnitRace("player")
   local _, class = UnitClass("player")
   for _, id in ipairs(ns.guideOrder) do
@@ -215,6 +226,7 @@ f:RegisterEvent("QUEST_LOG_UPDATE")
 f:RegisterEvent("QUEST_TURNED_IN")
 f:RegisterEvent("QUEST_ACCEPTED")
 f:RegisterEvent("PLAYER_LEVEL_UP")
+f:RegisterEvent("QUEST_DATA_LOAD_RESULT")
 
 local pending = false
 local function ScheduleCheck()
@@ -242,7 +254,14 @@ f:SetScript("OnEvent", function(_, event, a1, a2)
     if ns.UI then ns.UI.Create() end
     if ns.Arrow then ns.Arrow.Create() end
     ns.Refresh()
-    ScheduleCheck()
+    -- trova il primo passo da fare in base a livello e quest gia' completate
+    if ns.Locate and LevelGuideDB.autoLocate ~= false then
+      C_Timer.After(2, function() ns.Locate(true) end)
+    else
+      ScheduleCheck()
+    end
+  elseif event == "QUEST_DATA_LOAD_RESULT" then
+    if ns.OnQuestDataLoaded then ns.OnQuestDataLoaded(a1) end
   elseif event == "QUEST_TURNED_IN" then
     if a1 then RecordTurnIn(a1) end
     ScheduleCheck()
@@ -277,6 +296,11 @@ SlashCmdList.LEVELGUIDE = function(msg)
     LevelGuideCharDB.guide = arg
     LevelGuideCharDB.step = 1
     ns.Refresh(); ScheduleCheck()
+  elseif cmd == "trova" then
+    ns.Locate(false)
+  elseif cmd == "auto" then
+    LevelGuideDB.autoLocate = LevelGuideDB.autoLocate == false
+    print("|cff33ccffLevelGuide|r: ricerca automatica al login " .. (LevelGuideDB.autoLocate and "attiva" or "disattivata"))
   elseif cmd == "reset" then
     LevelGuideCharDB.guide = PickGuide()
     LevelGuideCharDB.step = 1
@@ -288,6 +312,8 @@ SlashCmdList.LEVELGUIDE = function(msg)
     print("  /lg avanti | indietro | passo N")
     print("  /lg freccia - attiva/disattiva la freccia GPS")
     print("  /lg guide - elenco guide  |  /lg guida <id> - cambia guida")
+    print("  /lg trova - cerca il primo passo da fare (livello + quest completate)")
+    print("  /lg auto - attiva/disattiva la ricerca automatica al login")
     print("  /lg reset - ricomincia dalla guida adatta al personaggio")
   end
 end
