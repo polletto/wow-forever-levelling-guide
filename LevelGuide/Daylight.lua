@@ -54,7 +54,7 @@ local function ApplyStyle(API)
 end
 
 -- legge le opzioni da Daylight e le applica
-local SETTING_KEYS = { "show", "scale", "autoLocate", "nativePin", "flight", "arrow", "autoQuest", "talents" }
+local SETTING_KEYS = { "show", "scale", "autoLocate", "nativePin", "flight", "arrow", "autoQuest", "talents", "talentBuild" }
 local function ApplySettings(API)
   if not API.GetSetting then return end
   local function get(k)
@@ -95,6 +95,10 @@ local function Init()
 
   -- impostazioni del plugin (dove Daylight salva le scelte di dissolvenza)
   -- pagina opzioni nella sezione "Plugins" della finestra opzioni di Daylight UI
+  local buildValues = {}
+  if ns.Talents then
+    for _, b in ipairs(ns.Talents.List()) do buildValues[b.id] = b.label end
+  end
   local guideValues = {}
   for _, gid in ipairs(ns.guideOrder) do guideValues[gid] = ns.guides[gid].title end
   try(D.RegisterModule, D, PLUGIN, {
@@ -110,6 +114,7 @@ local function Init()
       arrow = LevelGuideDB.arrow ~= false,
       autoQuest = LevelGuideDB.autoQuest ~= false,
       talents = LevelGuideDB.talents ~= false,
+      talentBuild = LevelGuideDB.talentBuild or "ret",
     },
     options = { pages = {
       { id = "main", label = "LevelGuide", desc = "Guida di levelling passo-passo con segnalino e scia.",
@@ -136,7 +141,9 @@ local function Init()
             { type = "toggle", key = "autoQuest", label = "Accetta e consegna da sola",
               desc = "Solo le quest del percorso. Tieni Shift per saltarla; le ricompense a scelta restano a te." },
             { type = "toggle", key = "talents", label = "Consigli sui talenti",
-              desc = "Quando hai punti da spendere ti dice dove metterli (build Retribution di Mobalytics)." },
+              desc = "Quando hai punti da spendere ti dice dove metterli, secondo la build scelta qui sotto." },
+            { type = "dropdown", key = "talentBuild", label = "Build dei talenti",
+              desc = "Per livellare e' consigliata Retribution.", values = buildValues },
             { type = "text", label = "Comandi: /lg, /lg trova, /lg passo N, /lg guide." },
           } },
         } },

@@ -368,11 +368,25 @@ SlashCmdList.LEVELGUIDE = function(msg)
     print("|cff33ccffLevelGuide|r: segnalino nativo " .. (LevelGuideDB.nativePin and "attivo" or "disattivato (uso la freccia)"))
     ns.Refresh()
   elseif cmd == "talenti" then
-    LevelGuideDB.talents = LevelGuideDB.talents == false
-    print("|cff33ccffLevelGuide|r: consigli sui talenti " .. (LevelGuideDB.talents and "attivi" or "disattivati"))
-    if ns.Talents then
-      local list = ns.Talents.Next(5)
-      for _, e in ipairs(list) do print("  " .. e.name .. " " .. e.rank .. " (" .. e.tree .. ")") end
+    local T = ns.Talents
+    if T and arg and arg ~= "" and arg ~= "on" and arg ~= "off" then
+      local b = T.Set(arg:lower())
+      if b then
+        LevelGuideDB.talents = true
+        print("|cff33ccffLevelGuide|r: build talenti " .. b.label)
+      else
+        local ids = {}
+        for _, x in ipairs(T.List()) do table.insert(ids, x.id .. " = " .. x.label) end
+        print("|cff33ccffLevelGuide|r: build sconosciuta. Scegli tra: " .. table.concat(ids, ", "))
+      end
+    else
+      LevelGuideDB.talents = LevelGuideDB.talents == false
+      print("|cff33ccffLevelGuide|r: consigli sui talenti " .. (LevelGuideDB.talents and "attivi" or "disattivati"))
+    end
+    if T and LevelGuideDB.talents ~= false then
+      local cur = T.Current()
+      if cur then print("  build: " .. cur.label .. "  (cambia con /lg talenti ret | prot | holy)") end
+      for _, e in ipairs((T.Next(5))) do print("  " .. e.name .. " " .. e.rank .. " (" .. e.tree .. ")") end
     end
     ns.Refresh()
   elseif cmd == "volo" then
@@ -408,7 +422,7 @@ SlashCmdList.LEVELGUIDE = function(msg)
     print("  /lg freccia - attiva/disattiva la freccia GPS")
     print("  /lg segnalino - segnalino nativo nel mondo on/off")
     print("  /lg scia - scia di puntini verso il segnalino on/off")
-    print("  /lg talenti - consigli sui talenti on/off (e mostra i prossimi 5)")
+    print("  /lg talenti - consigli sui talenti on/off; /lg talenti ret | prot | holy sceglie la build")
     print("  /lg volo - se la meta e' lontana ti manda prima al maestro di volo on/off")
     print("  /lg autoquest - accetta/consegna automatica on/off (tieni Shift per saltarla)")
     print("  /lg guide - elenco guide  |  /lg guida <id> - cambia guida")

@@ -1,36 +1,47 @@
 -- LevelGuide - Consigli sui talenti
 -- Ordine dei punti per il levelling, uno per livello dal 10.
 -- Quando hai punti talento da spendere, la guida ti dice dove metterli.
--- Fonte Paladino: mobalytics.gg/wow-forever/classes/paladin-leveling-guide (Leveling Path 10-60).
+-- Fonti Paladino: guide Mobalytics (Retribution consigliata, Protection, Shockadin).
 
 local ADDON, ns = ...
 local Talents = {}
 ns.Talents = Talents
 
--- percorso: un talento per livello, dal 10 al 60 (colonna "Leveling Path" di Mobalytics)
--- { talento, quanti punti di fila, albero }
+-- albero di ogni talento usato nei percorsi
+local TREE = {}
+for _, n in ipairs({ "Divine Strength", "Reverence", "Improved Seals", "Illumination", "Holy Conduit", "Oath of Light",
+  "Divine Favor", "Divine Precision", "Holy Shock", "Consecrated Ground", "Boundless Light", "Holy Power", "Light's Vigil" }) do
+  TREE[n] = "Holy"
+end
+for _, n in ipairs({ "Divine Intellect", "Precision", "Redoubt", "Sacred Duty", "Shield Specialization", "Templar's Bulwark" }) do
+  TREE[n] = "Protection"
+end
+
+-- percorsi: un talento per livello dal 10 (colonna "Leveling Path" delle guide Mobalytics)
+-- { talento, quanti punti di fila }; il primo di ogni classe e' quello consigliato
 local PATHS = {
   PALADIN = {
-    source = "Mobalytics, Leveling Path 10-60 (12/8/31)",
-    { "Deflection", 5, "Retribution" },
-    { "Conviction", 3, "Retribution" },
-    { "Improved Judgement", 2, "Retribution" },
-    { "Pursuit of Justice", 2, "Retribution" },
-    { "Seal of Command", 1, "Retribution" },
-    { "Sanctified Judgement", 2, "Retribution" },
-    { "Two-Handed Weapon Specialization", 3, "Retribution" },
-    { "Sacred Arbiter", 1, "Retribution" },
-    { "Sanctified Judgement", 1, "Retribution" },
-    { "Vengeance", 3, "Retribution" },
-    { "Repentance", 1, "Retribution" },
-    { "Benediction", 1, "Retribution" },
-    { "Champion of the Light", 5, "Retribution" },
-    { "Unsealed Wrath", 1, "Retribution" },
-    { "Divine Strength", 5, "Holy" },
-    { "Reverence", 2, "Holy" },
-    { "Improved Seals", 5, "Holy" },
-    { "Divine Intellect", 5, "Protection" },
-    { "Precision", 3, "Protection" },
+    { id = "ret", label = "Retribution (consigliata)", short = "Retribution",
+      source = "mobalytics.gg/wow-forever/classes/paladin-leveling-guide (10-60)",
+      { "Deflection", 5 }, { "Conviction", 3 }, { "Improved Judgement", 2 }, { "Pursuit of Justice", 2 },
+      { "Seal of Command", 1 }, { "Sanctified Judgement", 2 }, { "Two-Handed Weapon Specialization", 3 },
+      { "Sacred Arbiter", 1 }, { "Sanctified Judgement", 1 }, { "Vengeance", 3 }, { "Repentance", 1 },
+      { "Benediction", 1 }, { "Champion of the Light", 5 }, { "Unsealed Wrath", 1 },
+      { "Divine Strength", 5 }, { "Reverence", 2 }, { "Improved Seals", 5 },
+      { "Divine Intellect", 5 }, { "Precision", 3 } },
+    { id = "prot", label = "Protection (tank, fino al 40)", short = "Protection",
+      source = "mobalytics.gg/wow-forever/classes/protection-paladin-leveling-guide-subtle (10-40)",
+      { "Benediction", 5 }, { "Sanctified Judgement", 3 }, { "Improved Judgement", 2 }, { "Pursuit of Justice", 2 },
+      { "Redoubt", 5 }, { "Precision", 3 }, { "Sacred Duty", 2 }, { "Shield Specialization", 2 },
+      { "Templar's Bulwark", 1 }, { "Conviction", 3 }, { "Sacred Arbiter", 1 }, { "Deflection", 2 } },
+    { id = "holy", label = "Shockadin (Holy ibrido)", short = "Shockadin",
+      source = "mobalytics.gg/wow-forever/classes/shockadin-paladin-leveling-guide-level-1-60-hybrid-whiter (10-60)",
+      { "Benediction", 5 }, { "Sanctified Judgement", 3 }, { "Improved Judgement", 2 }, { "Pursuit of Justice", 2 },
+      { "Seal of Command", 1 }, { "Divine Strength", 5 }, { "Reverence", 2 }, { "Improved Seals", 3 },
+      { "Illumination", 5 }, { "Holy Conduit", 2 }, { "Oath of Light", 1 }, { "Divine Favor", 1 },
+      { "Conviction", 3 }, { "Sacred Arbiter", 1 }, { "Divine Precision", 1 }, { "Holy Shock", 1 },
+      { "Consecrated Ground", 2 }, { "Boundless Light", 2 }, { "Holy Power", 5 }, { "Light's Vigil", 1 },
+      { "Two-Handed Weapon Specialization", 3 } },
   },
 }
 
@@ -45,22 +56,46 @@ local WHY = {
   ["Benediction"] = "meno mana per Judgement, Seal, Consecration, Exorcism, Holy Strike",
 }
 
--- espande il percorso in { talento, rango da raggiungere, albero, motivo }, un elemento per livello
+-- espande ogni percorso in { talento, rango da raggiungere, albero, motivo }, un elemento per livello
 local BUILDS = {}
-for class, path in pairs(PATHS) do
-  local b, count = { source = path.source }, {}
-  for _, e in ipairs(path) do
-    for _ = 1, e[2] do
-      count[e[1]] = (count[e[1]] or 0) + 1
-      table.insert(b, { e[1], count[e[1]], e[3], WHY[e[1]] })
+for class, list in pairs(PATHS) do
+  BUILDS[class] = {}
+  for _, path in ipairs(list) do
+    local b, count = { id = path.id, label = path.label, short = path.short, source = path.source }, {}
+    for _, e in ipairs(path) do
+      for _ = 1, e[2] do
+        count[e[1]] = (count[e[1]] or 0) + 1
+        table.insert(b, { e[1], count[e[1]], TREE[e[1]] or "Retribution", WHY[e[1]] })
+      end
     end
+    table.insert(BUILDS[class], b)
   end
-  BUILDS[class] = b
 end
 
-local function Build()
+-- build disponibili per la classe del personaggio
+function Talents.List()
   local _, class = UnitClass("player")
-  return BUILDS[class]
+  return BUILDS[class] or {}
+end
+
+-- build scelta (LevelGuideDB.talentBuild), altrimenti la prima (consigliata)
+local function Build()
+  local list = Talents.List()
+  local want = LevelGuideDB and LevelGuideDB.talentBuild
+  for _, b in ipairs(list) do
+    if b.id == want then return b end
+  end
+  return list[1]
+end
+Talents.Current = Build
+
+function Talents.Set(id)
+  for _, b in ipairs(Talents.List()) do
+    if b.id == id then
+      LevelGuideDB.talentBuild = id
+      return b
+    end
+  end
 end
 
 -- ranghi attuali per nome talento (nil se l'API non c'e')
@@ -160,7 +195,8 @@ function Talents.Line()
     table.insert(parts, (g.n > 1 and (g.n .. " in ") or "") .. g.name .. " (" .. g.rank .. "/" .. Talents.MaxRank(g.name) .. ")")
   end
   local why = Why(groups[1].name)
-  return "Talento (" .. unspent .. (unspent == 1 and " punto" or " punti") .. "): " .. table.concat(parts, ", "),
+  local b = Build()
+  return "Talento " .. (b and b.short or "") .. " (" .. unspent .. (unspent == 1 and " punto" or " punti") .. "): " .. table.concat(parts, ", "),
     why and (groups[1].name .. ": " .. why) or nil
 end
 
