@@ -1,15 +1,20 @@
 # LevelGuide — guide di levelling per WoW Forever
 
 Addon in italiano con guide passo-passo e **freccia GPS** che ti porta al prossimo NPC o obiettivo.
-Prima guida: **Paladino Non Morto 1-40**, divisa per zone che si concatenano da sole:
-Tirisfal Glades (1-12) → Silverpine Forest (12-20) → Ashenvale (20-27) → Hillsbrad Foothills (23-32)
-→ Thousand Needles (26-35) → Alterac Mountains (33-40) → Desolace (33-40) → Arathi Highlands (34-40).
+Guide disponibili, divise per zone che si concatenano da sole:
+
+- **Paladino Non Morto 1-20**: Tirisfal Glades (1-12) → Silverpine Forest (12-20)
+- **Mago Troll 1-24**: Durotar (1-12) → The Barrens (12-22) → Stonetalon Mountains (20-24)
+- **Orda 20-40** (per tutti e due): Ashenvale (20-27) → Hillsbrad Foothills (23-32) → Thousand Needles (26-35)
+  → Alterac Mountains (33-40) → Desolace (33-40) → Arathi Highlands (34-40).
+
+Al login l'addon sceglie la guida giusta per razza e classe del personaggio.
 
 Stile grafico ispirato a [Daylight UI](https://www.daylightui.com/): scuro morbido, accento nel colore della classe,
 obiettivi completati in oro, la guida si dissolve in combattimento.
 
 ID delle quest da [QuestieDB](https://github.com/Questie/QuestieDB) (GPLv3) e da warcraft.wiki.gg/Wowhead per le quest nuove di Forever; gli ID mancanti li impara in gioco.
-Percorso ispirato alla guida di [Taverne Eternelle](https://www.taverne-eternelle.fr/en/leveling-guide/undead/paladin/).
+Percorsi ispirati alle guide di Taverne Eternelle ([Paladino Non Morto](https://www.taverne-eternelle.fr/en/leveling-guide/undead/paladin/), [Mago Troll](https://www.taverne-eternelle.fr/en/leveling-guide/troll/mage/)).
 
 ## Plugin per Daylight UI
 
@@ -58,7 +63,8 @@ dichiara stabile ([guida per i plugin](https://www.daylightui.com/plugins/guide)
 - **Talenti**: quando hai punti da spendere la finestra ti dice dove metterli e perché; a ogni livello
   lo scrive anche in chat. Puoi scegliere la build (dalle guide Mobalytics):
   **Retribution** (consigliata per livellare, 10-60), **Protection** (tank, 10-40) o **Shockadin** (Holy ibrido, 10-60),
-  con `/lg talenti ret|prot|holy` o dalle opzioni di Daylight.
+  con `/lg talenti ret|prot|holy` o dalle opzioni di Daylight. Mago: build **Arcane** (10-60) da
+  [Mobalytics](https://mobalytics.gg/wow-forever/classes/mage-leveling-guide).
 - La finestra mostra anche i **prossimi 3 passi**.
 - Se hai **TomTom** installato, il waypoint viene aggiunto anche lì.
 

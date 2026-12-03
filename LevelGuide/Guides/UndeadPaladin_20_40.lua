@@ -30,8 +30,8 @@ local SPLINT = hub(ASHENVALE, 73.7, 60.0, "Splintertree Post: Mastok Wrilehiss /
 local WARSONG = hub(ASHENVALE, 71.1, 68.1, "Warsong Lumber Camp: Kuray'bin / Gurda Ragescar / Locke Okarr")
 
 ns.RegisterGuide({
-  id = "undeadpaladin_ashenvale", title = "Paladino Non Morto 20-27", zone = "Ashenvale", map = 1440,
-  race = "Scourge", class = "PALADIN", next = "undeadpaladin_hillsbrad",
+  id = "undeadpaladin_ashenvale", title = "Orda 20-27 (Ashenvale)", zone = "Ashenvale", map = 1440,
+  next = "undeadpaladin_hillsbrad",
   steps = {
     { zone = "Viaggio", range = "20", text = "Prendi lo zeppelin per Orgrimmar (torre fuori Undercity), poi vai a sud nelle Barrens e a ovest/nord verso Ashenvale. Prendi i punti di volo lungo la strada." },
     at(ZORAM, { zone = "Ashenvale", range = "20-23", a = { "Naga at the Zoram Strand", "Troll Charm", "Vorsha the Lasher" } }),
@@ -80,8 +80,8 @@ local H = zoneFn(HILLSBRAD, "Hillsbrad Foothills")
 local TARREN = hub(HILLSBRAD, 62.3, 20.5, "Tarren Mill: High Executor Darthalia / Apothecary Lydon / Krusk")
 
 ns.RegisterGuide({
-  id = "undeadpaladin_hillsbrad", title = "Paladino Non Morto 23-32", zone = "Hillsbrad Foothills", map = 1424,
-  race = "Scourge", class = "PALADIN", next = "undeadpaladin_needles",
+  id = "undeadpaladin_hillsbrad", title = "Orda 23-32 (Hillsbrad)", zone = "Hillsbrad Foothills", map = 1424,
+  next = "undeadpaladin_needles",
   steps = {
     at(TARREN, { zone = "Tarren Mill", range = "23-25",
       a = { "Blood of Innocents", "The Rescue", "WANTED: Syndicate Personnel", "Elixir of Suffering",
@@ -142,8 +142,8 @@ local MIRAGE   = hub(NEEDLES, 78.1, 77.1, "Mirage Raceway: Fizzle Brassbolts / W
 local MOKTAR   = hub(NEEDLES, 67.6, 63.9, "Moktar Krin")
 
 ns.RegisterGuide({
-  id = "undeadpaladin_needles", title = "Paladino Non Morto 26-35", zone = "Thousand Needles", map = 1441,
-  race = "Scourge", class = "PALADIN", next = "undeadpaladin_alterac",
+  id = "undeadpaladin_needles", title = "Orda 26-35 (Thousand Needles)", zone = "Thousand Needles", map = 1441,
+  next = "undeadpaladin_alterac",
   steps = {
     { zone = "Viaggio", text = "Da Orgrimmar scendi nelle Barrens fino a Camp Taurajo, poi a sud fino a Freewind Post (prendi il volo). Facoltativo: a Crossroads Korran (51, 29) da' The Swarm Grows; consegnala a Belgrom Rockmaul a Orgrimmar (75, 34) e lui ti manda da Moktar Krin a Shimmering Flats." },
     at(FREEWIND, { zone = "Freewind Post", range = "29-30",
@@ -214,8 +214,8 @@ local KIRIN = hub(ALTERAC, 14.3, 59.57, "Image of Archmage Modera / Archmage Cel
 local FAHRAD = hub(ALTERAC, 84.4, 80.3, "Fahrad / Myrokos Silentform")
 
 ns.RegisterGuide({
-  id = "undeadpaladin_alterac", title = "Paladino Non Morto 33-40 (Alterac)", zone = "Alterac Mountains", map = 1416,
-  race = "Scourge", class = "PALADIN", next = "undeadpaladin_desolace",
+  id = "undeadpaladin_alterac", title = "Orda 33-40 (Alterac)", zone = "Alterac Mountains", map = 1416,
+  next = "undeadpaladin_desolace",
   steps = {
     AL(57.2, 69.5, { range = "34", npc = "Henchman Valik", a = { "Valik" } }),
     AL(59.0, 68.5, { c = { "Valik" }, text = "Southshore Stout." }),
@@ -255,8 +255,8 @@ local AZORE  = hub(DESOLACE, 38.9, 27.2, "Azore Aldamort")
 local ORGRUL = hub(DESOLACE, 65.4, 84.23, "Orgrul")
 
 ns.RegisterGuide({
-  id = "undeadpaladin_desolace", title = "Paladino Non Morto 33-40 (Desolace)", zone = "Desolace", map = 1443,
-  race = "Scourge", class = "PALADIN", next = "undeadpaladin_arathi",
+  id = "undeadpaladin_desolace", title = "Orda 33-40 (Desolace)", zone = "Desolace", map = 1443,
+  next = "undeadpaladin_arathi",
   steps = {
     { zone = "Viaggio", text = "Da Thousand Needles/Barrens vai verso Stonetalon e poi a sud in Desolace." },
     at(TAKATA, { zone = "Desolace", range = "33-35",
@@ -350,8 +350,7 @@ local NILZLIX = hub(ARATHI, 32.8, 81.5, "Faldir's Cove: First Mate Nilzlix / Lol
 local BINDING = hub(ARATHI, 36.2, 57.4, "Stone of Inner Binding")
 
 ns.RegisterGuide({
-  id = "undeadpaladin_arathi", title = "Paladino Non Morto 34-40 (Arathi)", zone = "Arathi Highlands", map = 1417,
-  race = "Scourge", class = "PALADIN",
+  id = "undeadpaladin_arathi", title = "Orda 34-40 (Arathi)", zone = "Arathi Highlands", map = 1417,
   steps = {
     { zone = "Viaggio", text = "Torna a Tarren Mill (Hillsbrad) e vai a est fino a Hammerfall in Arathi. Prendi il volo." },
     at(HAMMER, { zone = "Hammerfall", range = "34-36", t = { "The Hammer May Fall" },

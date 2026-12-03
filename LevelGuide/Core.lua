@@ -385,7 +385,9 @@ SlashCmdList.LEVELGUIDE = function(msg)
     end
     if T and LevelGuideDB.talents ~= false then
       local cur = T.Current()
-      if cur then print("  build: " .. cur.label .. "  (cambia con /lg talenti ret | prot | holy)") end
+      if cur then local ids = {}
+        for _, x in ipairs(T.List()) do table.insert(ids, x.id) end
+        print("  build: " .. cur.label .. "  (cambia con /lg talenti " .. table.concat(ids, " | ") .. ")") end
       for _, e in ipairs((T.Next(5))) do print("  " .. e.name .. " " .. e.rank .. " (" .. e.tree .. ")") end
     end
     ns.Refresh()

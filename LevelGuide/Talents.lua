@@ -1,21 +1,23 @@
 -- LevelGuide - Consigli sui talenti
 -- Ordine dei punti per il levelling, uno per livello dal 10.
 -- Quando hai punti talento da spendere, la guida ti dice dove metterli.
--- Fonti Paladino: guide Mobalytics (Retribution consigliata, Protection, Shockadin).
+-- Fonti: guide Mobalytics (Paladino: Retribution consigliata, Protection, Shockadin; Mago: Arcane).
 
 local ADDON, ns = ...
 local Talents = {}
 ns.Talents = Talents
 
--- albero di ogni talento usato nei percorsi
-local TREE = {}
-for _, n in ipairs({ "Divine Strength", "Reverence", "Improved Seals", "Illumination", "Holy Conduit", "Oath of Light",
-  "Divine Favor", "Divine Precision", "Holy Shock", "Consecrated Ground", "Boundless Light", "Holy Power", "Light's Vigil" }) do
-  TREE[n] = "Holy"
-end
-for _, n in ipairs({ "Divine Intellect", "Precision", "Redoubt", "Sacred Duty", "Shield Specialization", "Templar's Bulwark" }) do
-  TREE[n] = "Protection"
-end
+-- albero di ogni talento usato nei percorsi (per classe: lo stesso nome puo' stare in classi diverse)
+local TREE = { PALADIN = {}, MAGE = {} }
+local function trees(class, tree, list) for _, n in ipairs(list) do TREE[class][n] = tree end end
+trees("PALADIN", "Holy", { "Divine Strength", "Reverence", "Improved Seals", "Illumination", "Holy Conduit", "Oath of Light",
+  "Divine Favor", "Divine Precision", "Holy Shock", "Consecrated Ground", "Boundless Light", "Holy Power", "Light's Vigil" })
+trees("PALADIN", "Protection", { "Divine Intellect", "Precision", "Redoubt", "Sacred Duty", "Shield Specialization", "Templar's Bulwark" })
+trees("MAGE", "Arcane", { "Improved Channeling", "Missile Barrage", "Arcane Concentration", "Arcane Blast", "Arcane Subtlety",
+  "Arcane Wrath", "Arcane Impact", "Arcane Meditation", "Presence of Mind", "Arcane Mind", "Arcane Instability", "Arcane Power" })
+trees("MAGE", "Fire", { "Accelerant", "Ignite", "Pyroblast", "Improved Fire Blast", "Incineration", "Heating Up" })
+trees("MAGE", "Frost", { "Precision" })
+local DEFAULT_TREE = { PALADIN = "Retribution", MAGE = "Arcane" }
 
 -- percorsi: un talento per livello dal 10 (colonna "Leveling Path" delle guide Mobalytics)
 -- { talento, quanti punti di fila }; il primo di ogni classe e' quello consigliato
@@ -43,6 +45,16 @@ local PATHS = {
       { "Consecrated Ground", 2 }, { "Boundless Light", 2 }, { "Holy Power", 5 }, { "Light's Vigil", 1 },
       { "Two-Handed Weapon Specialization", 3 } },
   },
+  MAGE = {
+    { id = "arcane", label = "Arcane (consigliata)", short = "Arcane",
+      source = "mobalytics.gg/wow-forever/classes/mage-leveling-guide (10-60)",
+      { "Improved Channeling", 5 }, { "Missile Barrage", 2 }, { "Arcane Concentration", 3 }, { "Arcane Blast", 1 },
+      { "Arcane Concentration", 2 }, { "Arcane Subtlety", 2 }, { "Arcane Wrath", 1 }, { "Arcane Impact", 3 },
+      { "Arcane Meditation", 1 }, { "Presence of Mind", 1 }, { "Arcane Mind", 4 }, { "Arcane Instability", 3 },
+      { "Arcane Mind", 1 }, { "Arcane Meditation", 1 }, { "Arcane Power", 1 }, { "Precision", 3 },
+      { "Arcane Meditation", 1 }, { "Accelerant", 5 }, { "Ignite", 5 }, { "Pyroblast", 1 },
+      { "Improved Fire Blast", 2 }, { "Incineration", 2 }, { "Heating Up", 1 } },
+  },
 }
 
 -- motivi brevi (dalla guida Mobalytics)
@@ -65,7 +77,7 @@ for class, list in pairs(PATHS) do
     for _, e in ipairs(path) do
       for _ = 1, e[2] do
         count[e[1]] = (count[e[1]] or 0) + 1
-        table.insert(b, { e[1], count[e[1]], TREE[e[1]] or "Retribution", WHY[e[1]] })
+        table.insert(b, { e[1], count[e[1]], TREE[class][e[1]] or DEFAULT_TREE[class], WHY[e[1]] })
       end
     end
     table.insert(BUILDS[class], b)
