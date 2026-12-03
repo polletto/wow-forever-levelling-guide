@@ -54,7 +54,7 @@ local function ApplyStyle(API)
 end
 
 -- legge le opzioni da Daylight e le applica
-local SETTING_KEYS = { "show", "scale", "autoLocate", "nativePin", "trail", "arrow", "autoQuest" }
+local SETTING_KEYS = { "show", "scale", "autoLocate", "nativePin", "arrow", "autoQuest" }
 local function ApplySettings(API)
   if not API.GetSetting then return end
   local function get(k)
@@ -106,7 +106,6 @@ local function Init()
       scale = LevelGuideDB.scale or 1,
       autoLocate = LevelGuideDB.autoLocate ~= false,
       nativePin = LevelGuideDB.nativePin ~= false,
-      trail = LevelGuideDB.trail ~= false,
       arrow = LevelGuideDB.arrow ~= false,
       autoQuest = LevelGuideDB.autoQuest ~= false,
     },
@@ -125,8 +124,7 @@ local function Init()
           { label = "Navigazione", items = {
             { type = "toggle", key = "nativePin", label = "Segnalino nel mondo",
               desc = "Il rombo del gioco con la distanza, sul prossimo obiettivo." },
-            { type = "toggle", key = "trail", label = "Scia di puntini",
-              desc = "Puntini nel colore della classe dai tuoi piedi al segnalino." },
+            { type = "text", label = "La scia di puntini verso il segnalino la disegna Daylight UI." },
             { type = "toggle", key = "arrow", label = "Freccia di riserva",
               desc = "Compare solo se la meta e' su un altro continente o il segnalino non c'e'." },
           } },

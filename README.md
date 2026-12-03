@@ -48,7 +48,7 @@ dichiara stabile ([guida per i plugin](https://www.daylightui.com/plugins/guide)
 - Pulsanti `<` `>` per spostarti a mano. Finestra e freccia si trascinano col tasto sinistro.
 - **Navigazione**: il prossimo obiettivo viene segnato col segnalino nativo del gioco (rombo nel mondo con la
   distanza). La freccia dell'addon compare solo se la meta è su un altro continente o se il segnalino non è disponibile.
-  Una scia di puntini nel colore della classe va dai piedi del personaggio al segnalino (stile Daylight UI).
+  Una scia di puntini nel colore della classe va dai piedi del personaggio al segnalino (con Daylight UI attivo la disegna Daylight e quella dell'addon si spegne).
   Clic destro sulla freccia per nasconderla.
 - **Accetta/consegna automatica**: parlando con un NPC, le quest del percorso vengono accettate e consegnate da sole
   (tieni premuto **Shift** per evitarlo). Se c'è da scegliere una ricompensa, scegli tu.

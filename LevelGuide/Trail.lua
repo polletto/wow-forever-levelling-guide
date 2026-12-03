@@ -37,7 +37,8 @@ end
 local function HideAll() for i = 1, DOTS do dots[i]:Hide() end end
 
 trail:SetScript("OnUpdate", function(_, e)
-  if not LevelGuideDB or LevelGuideDB.trail == false then HideAll(); return end
+  -- con Daylight UI la scia la disegna gia' Daylight verso il segnalino: la nostra si spegne
+  if not LevelGuideDB or LevelGuideDB.trail == false or ns.Daylight then HideAll(); return end
   local nav = NavFrame()
   if not nav then HideAll(); return end
   local tx, ty = nav:GetCenter()
