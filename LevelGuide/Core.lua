@@ -79,7 +79,13 @@ local function Progress(i)
   return LevelGuideCharDB.progress[k]
 end
 
-local function TurnedInHere(i, q) return Progress(i)[key(q)] end
+-- consegnata: registrata su questo passo, oppure (se la quest ha un solo ID) segnata completata dal server
+local function TurnedInHere(i, q)
+  if Progress(i)[key(q)] then return true end
+  local ids = type(q) == "number" and { q } or (ns.QuestIDs and ns.QuestIDs[key(q)])
+  if ids and #ids == 1 and ns.IsFlagged then return ns.IsFlagged(ids[1]) end
+  return false
+end
 
 -- usato dalla ricerca al login per segnare le consegne gia' fatte in passato
 function ns.MarkTurnedIn(guideId, i, q)
@@ -195,9 +201,46 @@ function ns.AutoAdvance()
   if moved then ns.SetStep(i) end
 end
 
+-- Quest mancante: il passo chiede di completare/consegnare una quest che non hai nel registro.
+-- Ritorna il nome della quest e il passo del percorso dove si prende (anche in una guida precedente).
+function ns.MissingPickup(i)
+  local g = ns.GetGuide()
+  i = i or LevelGuideCharDB.step
+  local step = g and g.steps[i]
+  if not step then return end
+  local here = {}
+  for _, q in ipairs(step.a or {}) do here[key(q)] = true end
+  for _, list in ipairs({ step.c or {}, step.t or {} }) do
+    for _, q in ipairs(list) do
+      local k = key(q)
+      if not here[k] and not questLog[k] and not TurnedInHere(i, q) then
+        -- cerca all'indietro il passo in cui la quest si accetta
+        local found = false
+        for gi = #ns.guideOrder, 1, -1 do
+          local gid = ns.guideOrder[gi]
+          if gid == LevelGuideCharDB.guide then found = true end
+          if found then
+            local steps = ns.guides[gid].steps
+            local from = gid == LevelGuideCharDB.guide and i - 1 or #steps
+            for j = from, 1, -1 do
+              for _, a in ipairs(steps[j].a or {}) do
+                if key(a) == k then return q, steps[j] end
+              end
+            end
+          end
+        end
+        return q, nil
+      end
+    end
+  end
+end
+
 function ns.Refresh()
   if ns.UI then ns.UI.Update() end
-  if ns.Arrow then ns.Arrow.SetTarget(ns.GetStep()) end
+  if ns.Arrow then
+    local _, pickup = ns.MissingPickup()
+    ns.Arrow.SetTarget(pickup or ns.GetStep())
+  end
 end
 
 ------------------------------------------------------------------------
@@ -236,7 +279,7 @@ local function ScheduleCheck()
     pending = false
     ScanQuestLog()
     ns.AutoAdvance()
-    if ns.UI then ns.UI.Update() end
+    ns.Refresh()
   end)
 end
 ns.ScheduleCheck = ScheduleCheck

@@ -4,7 +4,7 @@
 
 local ADDON, ns = ...
 
-local GREY_MARGIN = 5      -- passi con livello massimo < livello pg - 5 sono "grigi" e si saltano
+local GREY_MARGIN = 4      -- passi con livello massimo < livello pg - 4 sono "grigi" e si saltano
 local pendingLoads = 0
 local waitingSilent
 local retries = 0
@@ -68,6 +68,21 @@ function ns.PickStartGuide()
   return ns.guideOrder[1]
 end
 
+-- livelli minimo e massimo di una guida, calcolati dai range dei passi
+function ns.GuideLevels(g)
+  if g._lo then return g._lo, g._hi end
+  local lo, hi
+  for _, step in ipairs(g.steps) do
+    if step.range then
+      local a, b = tostring(step.range):match("(%d+)%D*(%d*)")
+      a, b = tonumber(a), tonumber(b ~= "" and b or a)
+      if a then lo = math.min(lo or a, a); hi = math.max(hi or b, b) end
+    end
+  end
+  g._lo, g._hi = lo, hi
+  return lo, hi
+end
+
 local function Chain()
   local list, seen = {}, {}
   local id = ns.PickStartGuide()
@@ -77,6 +92,27 @@ local function Chain()
     id = ns.guides[id].next
   end
   return list
+end
+
+-- quest consegnata? (per ID)
+function ns.IsFlagged(id)
+  if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted then return C_QuestLog.IsQuestFlaggedCompleted(id) end
+  if IsQuestFlaggedCompleted then return IsQuestFlaggedCompleted(id) end
+  return false
+end
+
+-- zona in cui si trova il personaggio (risale dalla sottozona alla zona)
+function ns.PlayerZone()
+  if not (C_Map and C_Map.GetBestMapForUnit) then return end
+  local id = C_Map.GetBestMapForUnit("player")
+  local guard = 0
+  while id and guard < 6 do
+    local info = C_Map.GetMapInfo and C_Map.GetMapInfo(id)
+    if not info or info.mapType == nil or info.mapType <= 3 then return id end -- 3 = zona
+    id = info.parentMapID
+    guard = guard + 1
+  end
+  return id
 end
 
 local function MaxLevel(range)
@@ -110,20 +146,35 @@ function ns.Locate(silent)
   local log = ns.questLog
   local used = {}           -- consegne "consumate" finora per ogni nome
   local function key(q) return ns.key(q) end
+  -- quante volte e' stata consegnata una quest con questo nome:
+  -- prima per ID (C_QuestLog.IsQuestFlaggedCompleted), altrimenti per titolo
+  local function doneCount(k)
+    if type(k) == "number" then return byId[k] and 1 or 0 end
+    local ids = ns.QuestIDs and ns.QuestIDs[k]
+    if ids then
+      local n = 0
+      for _, id in ipairs(ids) do if ns.IsFlagged(id) then n = n + 1 end end
+      return math.max(n, counts[k] or 0)
+    end
+    return counts[k] or 0
+  end
   local function doneBefore(q)    -- questa occorrenza della quest e' gia' stata consegnata?
     local k = key(q)
-    if type(k) == "number" then return byId[k] end
-    return (counts[k] or 0) > (used[k] or 0)
+    return doneCount(k) > (used[k] or 0)
   end
 
   LevelGuideCharDB.progress = {}
-  local foundGuide, foundStep, pendingNote
+  local chain = Chain()
+  local results = {}        -- per ogni guida: lista di "done" | "grey" | "note" | "todo"
 
-  for _, gid in ipairs(Chain()) do
+  for _, gid in ipairs(chain) do
     local g = ns.guides[gid]
+    local res = {}
+    results[gid] = res
     local curMax
     for i, step in ipairs(g.steps) do
-      curMax = MaxLevel(step.range) or curMax
+      -- i passi prima del primo "range" usano il livello minimo della guida
+      curMax = MaxLevel(step.range) or curMax or (ns.GuideLevels(g))
       local checks, ok = 0, true
       for _, q in ipairs(step.t or {}) do
         checks = checks + 1
@@ -148,22 +199,38 @@ function ns.Locate(silent)
         if level < step.lvl then ok = false end
       end
       local grey = curMax and curMax < level - GREY_MARGIN
-
-      if checks == 0 then
-        -- nota/viaggio: la teniamo da parte, la mostriamo se il passo dopo e' da fare
-        if not grey then pendingNote = pendingNote or { gid, i } end
-      elseif ok or grey then
-        pendingNote = nil
-      else
-        if pendingNote and pendingNote[1] == gid then
-          foundGuide, foundStep = pendingNote[1], pendingNote[2]
-        else
-          foundGuide, foundStep = gid, i
-        end
-        break
-      end
+      res[i] = (checks == 0 and (grey and "grey" or "note")) or ((ok and "done") or (grey and "grey") or "todo")
     end
-    if foundGuide then break end
+  end
+
+  -- primo passo da fare in una guida (se prima c'e' una nota di viaggio, parti da quella)
+  local function FirstTodo(gid)
+    local res, note = results[gid], nil
+    for i, r in ipairs(res) do
+      if r == "note" then note = note or i
+      elseif r == "todo" then return note or i
+      else note = nil end
+    end
+  end
+
+  local foundGuide, foundStep
+  -- 1) se sei in una zona del percorso adatta al tuo livello, parti da li'
+  local here = ns.PlayerZone()
+  for _, gid in ipairs(chain) do
+    local g = ns.guides[gid]
+    local lo, hi = ns.GuideLevels(g)
+    if here and g.map == here and lo and level >= lo - 2 and level <= hi + 2 then
+      local i = FirstTodo(gid)
+      if i then foundGuide, foundStep = gid, i end
+      break
+    end
+  end
+  -- 2) altrimenti il primo passo da fare del percorso, saltando quelli grigi
+  if not foundGuide then
+    for _, gid in ipairs(chain) do
+      local i = FirstTodo(gid)
+      if i then foundGuide, foundStep = gid, i; break end
+    end
   end
 
   if not foundGuide then

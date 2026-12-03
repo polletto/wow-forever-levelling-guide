@@ -194,6 +194,7 @@ ticker:SetScript("OnUpdate", function(_, e)
 end)
 
 function Arrow.SetTarget(step)
+  if step == target and step ~= nil then Arrow.SetEnabled(LevelGuideDB.arrow ~= false); return end
   target = step
   if frame then
     local name = step and (step.npc or step.zone) or ""

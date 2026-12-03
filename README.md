@@ -8,6 +8,7 @@ Tirisfal Glades (1-12) → Silverpine Forest (12-20) → Ashenvale (20-27) → H
 Stile grafico ispirato a [Daylight UI](https://www.daylightui.com/): scuro morbido, accento nel colore della classe,
 obiettivi completati in oro, la guida si dissolve in combattimento.
 
+ID delle quest da [QuestieDB](https://github.com/Questie/QuestieDB) (GPLv3).
 Percorso ispirato alla guida di [Taverne Eternelle](https://www.taverne-eternelle.fr/en/leveling-guide/undead/paladin/).
 
 ## Plugin per Daylight UI
@@ -33,10 +34,11 @@ dichiara stabile ([guida per i plugin](https://www.daylightui.com/plugins/guide)
 
 ## Uso
 
-- **Al login** l'addon legge il livello del personaggio, le quest già completate e quelle nel registro,
-  e ti porta al primo passo ancora da fare del percorso (come RestedXP). I passi troppo bassi
-  per il tuo livello (grigi) vengono saltati.
-
+- **Al login** l'addon controlla le quest già fatte con `C_QuestLog.IsQuestFlaggedCompleted` (ID presi da
+  QuestieDB; per le quest nuove di Forever senza ID usa il nome), guarda il tuo livello e **la zona in cui sei**:
+  se la zona fa parte del percorso ed è adatta al tuo livello riparte da lì, altrimenti dal primo passo non grigio.
+- **Quest mancante**: se un passo chiede di completare o consegnare una quest che non hai, la finestra lo segnala
+  in rosso e il segnalino ti porta dall'NPC che la dà (come RestedXP).
 - La finestra mostra il passo corrente: **Accetta** (giallo), **Completa** (arancione), **Consegna** (verde),
   con NPC e coordinate. Sotto c'è un'anteprima del passo successivo.
 - Il passo avanza **da solo** quando accetti, completi o consegni le quest indicate, quando sali al livello

@@ -315,6 +315,19 @@ function UI.Update()
   frame.range:SetText(step.range and ("Lv " .. step.range) or ("Lv " .. UnitLevel("player")))
 
   local body = StepLines(step, i)
+  -- quest mancante: indica dove prenderla (come RestedXP)
+  local missing, pickup = ns.MissingPickup(i)
+  if missing then
+    local where = pickup and (pickup.npc and pickup.npc:gsub(" / .*", "") or pickup.zone) or nil
+    local line = "|cffff5a5aTi manca:|r " .. col(HEX.text, missing)
+    if pickup then
+      line = line .. "\n|cffff5a5a   > |r" .. col(HEX.info, "prendila da " .. (where or "?")
+        .. (pickup.zone and (" (" .. pickup.zone .. ")") or "") .. ": il segnalino ti porta li'")
+    else
+      line = line .. "\n" .. col(HEX.info, "   non e' nel percorso: cercala nel registro o salta il passo")
+    end
+    body = line .. "\n" .. body
+  end
   frame.body:SetText(body)
   frame.body:SetShown(body ~= "")
 

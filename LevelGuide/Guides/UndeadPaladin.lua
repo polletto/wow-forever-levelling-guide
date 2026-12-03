@@ -33,7 +33,7 @@ local function S(x, y, s) return obj(SILVERPINE, x, y, s) end
 ns.RegisterGuide({
   id = "undeadpaladin_tirisfal",
   title = "Paladino Non Morto 1-12",
-  zone = "Tirisfal Glades",
+  zone = "Tirisfal Glades", map = 1420,
   race = "Scourge", class = "PALADIN", start = true,
   next = "undeadpaladin_silverpine",
   steps = {
@@ -198,7 +198,7 @@ ns.RegisterGuide({
 ns.RegisterGuide({
   id = "undeadpaladin_silverpine",
   title = "Paladino Non Morto 12-20",
-  zone = "Silverpine Forest",
+  zone = "Silverpine Forest", map = 1421,
   race = "Scourge", class = "PALADIN",
   steps = {
     at(HADREC, { zone = "Il Sepolcro", range = "12-13", t = { "Supplying the Sepulcher", "The Dead Fields", "Report to Hadrec" },
