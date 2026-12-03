@@ -10,6 +10,19 @@ obiettivi completati in oro, la guida si dissolve in combattimento.
 
 Percorso ispirato alla guida di [Taverne Eternelle](https://www.taverne-eternelle.fr/en/leveling-guide/undead/paladin/).
 
+## Plugin per Daylight UI
+
+Se hai [Daylight UI](https://www.daylightui.com/) installato, LevelGuide si registra da solo come suo plugin
+(lo trovi in *General > Plugins*):
+
+- la finestra usa skin, font e colore d'accento di Daylight, e li segue se cambi tema;
+- guida e freccia si spostano con i *movers* di Daylight, insieme al resto della UI;
+- le dissolvenze le gestisce Daylight, con le stesse opzioni delle sue parti;
+- tasto destro su una quest nel quest tracker → **Mostra nella guida** porta la guida al passo di quella quest.
+
+Senza Daylight UI l'addon funziona da solo come prima. Usa solo `DaylightUI.API`, l'interfaccia che Daylight
+dichiara stabile ([guida per i plugin](https://www.daylightui.com/plugins/guide)).
+
 ## Installazione
 
 1. Copia la cartella `LevelGuide` in `World of Warcraft\_<client>_\Interface\AddOns\`

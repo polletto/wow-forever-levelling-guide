@@ -49,9 +49,12 @@ local function Fill(parent, layer, c)
 end
 
 -- bordo da 1 pixel
+local chrome = {}   -- sfondo/ombra/bordi propri: nascosti se la skin la fa Daylight UI
+local texts = {}    -- { fontstring, size, flags } per poter cambiare font
+
 local function Border(f, c)
   c = c or C.border
-  local function edge() return Fill(f, "BORDER", c) end
+  local function edge() local e = Fill(f, "BORDER", c); table.insert(chrome, e); return e end
   local t, b, l, r = edge(), edge(), edge(), edge()
   t:SetPoint("TOPLEFT", -1, 1);    t:SetPoint("TOPRIGHT", 1, 1);       t:SetHeight(1)
   b:SetPoint("BOTTOMLEFT", -1, -1); b:SetPoint("BOTTOMRIGHT", 1, -1);  b:SetHeight(1)
@@ -62,6 +65,7 @@ end
 local function Text(parent, size, font, flags)
   local fs = parent:CreateFontString(nil, "OVERLAY")
   fs:SetFont(font or FONT, size, flags or "")
+  table.insert(texts, { fs, size, flags or "" })
   fs:SetShadowOffset(1, -1)
   fs:SetShadowColor(0, 0, 0, 0.8)
   fs:SetJustifyH("LEFT")
@@ -168,8 +172,10 @@ function UI.Create()
     sh:SetPoint("TOPLEFT", -i * 2, i * 2)
     sh:SetPoint("BOTTOMRIGHT", i * 2, -i * 2)
     sh:SetDrawLayer("BACKGROUND", -8)
+    table.insert(chrome, sh)
   end
   local bg = Fill(frame, "BACKGROUND", C.bg); bg:SetAllPoints()
+  table.insert(chrome, bg)
   Border(frame)
 
   -- barra laterale colorata
@@ -180,6 +186,7 @@ function UI.Create()
   local header = CreateFrame("Frame", nil, frame)
   header:SetPoint("TOPLEFT"); header:SetPoint("TOPRIGHT"); header:SetHeight(24)
   local hbg = Fill(header, "BACKGROUND", C.header); hbg:SetAllPoints()
+  frame.hbg = hbg
   frame.header = header
 
   frame.title = Text(header, 12, FONT_TITLE, "")
@@ -260,6 +267,7 @@ function UI.Create()
   fader:RegisterEvent("PLAYER_REGEN_ENABLED")
   fader:SetScript("OnEvent", function(_, ev)
     if not frame:IsShown() then return end
+    if ns.Daylight and ns.Daylight.fades then return end -- ci pensa Daylight UI
     if ev == "PLAYER_REGEN_DISABLED" then
       UIFrameFadeOut(frame, 0.4, frame:GetAlpha(), 0.15)
       if ns.Arrow and ns.Arrow.Fade then ns.Arrow.Fade(0.35) end
@@ -332,6 +340,25 @@ function UI.Update()
     + frame.where:GetStringHeight() + 8 + 1 + 6
     + frame.nextText:GetStringHeight() + 10
   frame:SetHeight(math.max(100, h))
+end
+
+-- Integrazione Daylight UI: font, colore d'accento e skin della finestra
+function UI.ApplyDaylight(opts)
+  if not frame then return end
+  if opts.font then
+    for _, t in ipairs(texts) do pcall(t[1].SetFont, t[1], opts.font, t[2], t[3]) end
+  end
+  if opts.accent then
+    C.accent = { opts.accent[1], opts.accent[2], opts.accent[3] }
+    frame.accent:SetVertexColor(C.accent[1], C.accent[2], C.accent[3], 0.9)
+    frame.bar:SetStatusBarColor(C.accent[1], C.accent[2], C.accent[3])
+    frame.zone:SetTextColor(C.accent[1], C.accent[2], C.accent[3])
+  end
+  if opts.skinned then
+    for _, t in ipairs(chrome) do t:Hide() end
+    frame.hbg:SetVertexColor(1, 1, 1, 0.03)
+  end
+  UI.Update()
 end
 
 function UI.Toggle()

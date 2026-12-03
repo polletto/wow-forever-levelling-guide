@@ -1,8 +1,11 @@
 ## Interface: 16001, 11507
-## Title: |cff33ccffLevelGuide|r - Guide di Levelling
+## Title: |cff33ccffLevelGuide|r - Guide di Levelling (DaylightUI Plugin)
 ## Notes: Guide di levelling passo-passo in italiano con freccia GPS. Guida Paladino Non Morto 1-40.
 ## Author: simone
-## Version: 0.5.1
+## Version: 0.6.0
+## OptionalDeps: DaylightUI
+## Category: DaylightUI Plugins
+## Group: LevelGuide
 ## SavedVariables: LevelGuideDB
 ## SavedVariablesPerCharacter: LevelGuideCharDB
 
@@ -15,6 +18,7 @@ Locate.lua
 Arrow.lua
 AutoQuest.lua
 Trail.lua
+Daylight.lua
 UI.lua
 Guides\UndeadPaladin.lua
 Guides\UndeadPaladin_20_40.lua
