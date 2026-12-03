@@ -127,9 +127,9 @@ end
 
 local function StepLines(step, i)
   local lines = {}
-  QuestLines(lines, "Accetta", HEX.a, step.a, i, "a")
   QuestLines(lines, "Fai gli obiettivi di", HEX.c, step.c, i, "c")
   QuestLines(lines, "Consegna", HEX.t, step.t, i, "t")
+  QuestLines(lines, "Accetta", HEX.a, step.a, i, "a")
   if step.lvl then table.insert(lines, dot(HEX.lvl) .. " " .. col(HEX.lvl, "Livello") .. "  " .. col(HEX.text, "raggiungi il " .. step.lvl)) end
   return table.concat(lines, "\n")
 end
