@@ -1,39 +1,62 @@
 -- LevelGuide - Consigli sui talenti
 -- Ordine dei punti per il levelling, uno per livello dal 10.
 -- Quando hai punti talento da spendere, la guida ti dice dove metterli.
--- Fonte Paladino: mobalytics.gg/wow-forever/classes/paladin-leveling-guide (build Retribution, fino al 30).
+-- Fonte Paladino: mobalytics.gg/wow-forever/classes/paladin-leveling-guide (Leveling Path 10-60).
 
 local ADDON, ns = ...
 local Talents = {}
 ns.Talents = Talents
 
--- { talento, rango da raggiungere, albero, motivo }
-local BUILDS = {
+-- percorso: un talento per livello, dal 10 al 60 (colonna "Leveling Path" di Mobalytics)
+-- { talento, quanti punti di fila, albero }
+local PATHS = {
   PALADIN = {
-    source = "Mobalytics (Retribution, livelli 10-30)",
-    { "Benediction", 1, "Retribution", "meno mana per Judgement, Seal, Consecration, Exorcism, Holy Strike" },
-    { "Benediction", 2, "Retribution" },
-    { "Benediction", 3, "Retribution" },
-    { "Benediction", 4, "Retribution" },
-    { "Benediction", 5, "Retribution" },
-    { "Conviction", 1, "Retribution", "+critico, serve ai talenti successivi" },
-    { "Conviction", 2, "Retribution" },
+    source = "Mobalytics, Leveling Path 10-60 (12/8/31)",
+    { "Deflection", 5, "Retribution" },
     { "Conviction", 3, "Retribution" },
-    { "Conviction", 4, "Retribution" },
-    { "Conviction", 5, "Retribution" },
-    { "Pursuit of Justice", 1, "Retribution", "+velocita' di corsa e cavalcatura" },
+    { "Improved Judgement", 2, "Retribution" },
     { "Pursuit of Justice", 2, "Retribution" },
-    { "Seal of Command", 1, "Retribution", "con armi lente e Hammer of Justice fa molto danno" },
-    { "Sanctified Judgement", 1, "Retribution", "Judgement piu' economica; serve per Vengeance" },
+    { "Seal of Command", 1, "Retribution" },
     { "Sanctified Judgement", 2, "Retribution" },
-    { "Sacred Arbiter", 1, "Retribution", "danno in piu' e Judgement sempre attiva" },
-    { "Crusade", 1, "Retribution", "piu' danno, soprattutto contro Non Morti e Demoni" },
-    { "Crusade", 2, "Retribution" },
-    { "Sanctified Judgement", 3, "Retribution" },
-    { "Vindication", 1, "Retribution", "riduce il danno del nemico" },
-    { "Vengeance", 1, "Retribution", "buff di danno che si accumula con i critici" },
+    { "Two-Handed Weapon Specialization", 3, "Retribution" },
+    { "Sacred Arbiter", 1, "Retribution" },
+    { "Sanctified Judgement", 1, "Retribution" },
+    { "Vengeance", 3, "Retribution" },
+    { "Repentance", 1, "Retribution" },
+    { "Benediction", 1, "Retribution" },
+    { "Champion of the Light", 5, "Retribution" },
+    { "Unsealed Wrath", 1, "Retribution" },
+    { "Divine Strength", 5, "Holy" },
+    { "Reverence", 2, "Holy" },
+    { "Improved Seals", 5, "Holy" },
+    { "Divine Intellect", 5, "Protection" },
+    { "Precision", 3, "Protection" },
   },
 }
+
+-- motivi brevi (dalla guida Mobalytics)
+local WHY = {
+  ["Conviction"] = "+critico, serve ai talenti successivi",
+  ["Pursuit of Justice"] = "+velocita' di corsa e cavalcatura",
+  ["Seal of Command"] = "con armi lente e Hammer of Justice fa molto danno",
+  ["Sanctified Judgement"] = "Judgement piu' economica; serve per Vengeance",
+  ["Sacred Arbiter"] = "danno in piu' e Judgement sempre attiva",
+  ["Vengeance"] = "buff di danno che si accumula con i critici",
+  ["Benediction"] = "meno mana per Judgement, Seal, Consecration, Exorcism, Holy Strike",
+}
+
+-- espande il percorso in { talento, rango da raggiungere, albero, motivo }, un elemento per livello
+local BUILDS = {}
+for class, path in pairs(PATHS) do
+  local b, count = { source = path.source }, {}
+  for _, e in ipairs(path) do
+    for _ = 1, e[2] do
+      count[e[1]] = (count[e[1]] or 0) + 1
+      table.insert(b, { e[1], count[e[1]], e[3], WHY[e[1]] })
+    end
+  end
+  BUILDS[class] = b
+end
 
 local function Build()
   local _, class = UnitClass("player")
@@ -41,14 +64,18 @@ local function Build()
 end
 
 -- ranghi attuali per nome talento (nil se l'API non c'e')
+local maxRanks = {}
 local function CurrentRanks()
   if not (GetNumTalentTabs and GetNumTalents and GetTalentInfo) then return end
   local ranks = {}
   local ok = pcall(function()
     for tab = 1, GetNumTalentTabs() do
       for i = 1, GetNumTalents(tab) do
-        local name, _, _, _, rank = GetTalentInfo(tab, i)
-        if name then ranks[name] = rank or 0 end
+        local name, _, _, _, rank, maxRank = GetTalentInfo(tab, i)
+        if name then
+          ranks[name] = rank or 0
+          if type(maxRank) == "number" then maxRanks[name] = maxRank end
+        end
       end
     end
   end)
@@ -96,6 +123,7 @@ end
 
 -- max rango di un talento nella build (per mostrare "2/5")
 function Talents.MaxRank(name)
+  if maxRanks[name] then return maxRanks[name] end
   local b = Build()
   local m = 0
   for _, e in ipairs(b or {}) do

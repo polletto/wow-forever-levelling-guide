@@ -56,8 +56,8 @@ dichiara stabile ([guida per i plugin](https://www.daylightui.com/plugins/guide)
   e la guida ti dice dove volare; quando atterri ti porta alla meta. Usa i punti di volo che hai già scoperto
   (li legge quando apri la mappa dei voli).
 - **Talenti**: quando hai punti da spendere la finestra ti dice dove metterli e perché; a ogni livello
-  lo scrive anche in chat. Build Paladino Retribution da
-  [Mobalytics](https://mobalytics.gg/wow-forever/classes/paladin-leveling-guide) (livelli 10-30).
+  lo scrive anche in chat. Percorso Paladino 10-60 (12/8/31, quasi tutto Retribution) dalla "Leveling Path" di
+  [Mobalytics](https://mobalytics.gg/wow-forever/classes/paladin-leveling-guide).
 - La finestra mostra anche i **prossimi 3 passi**.
 - Se hai **TomTom** installato, il waypoint viene aggiunto anche lì.
 
