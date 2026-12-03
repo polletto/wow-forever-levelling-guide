@@ -55,6 +55,9 @@ dichiara stabile ([guida per i plugin](https://www.daylightui.com/plugins/guide)
 - **Voli**: se la meta è in un'altra zona lontana, il segnalino ti porta prima al maestro di volo dell'Orda più vicino
   e la guida ti dice dove volare; quando atterri ti porta alla meta. Usa i punti di volo che hai già scoperto
   (li legge quando apri la mappa dei voli).
+- **Talenti**: quando hai punti da spendere la finestra ti dice dove metterli e perché; a ogni livello
+  lo scrive anche in chat. Build Paladino Retribution da
+  [Mobalytics](https://mobalytics.gg/wow-forever/classes/paladin-leveling-guide) (livelli 10-30).
 - La finestra mostra anche i **prossimi 3 passi**.
 - Se hai **TomTom** installato, il waypoint viene aggiunto anche lì.
 
@@ -66,6 +69,7 @@ dichiara stabile ([guida per i plugin](https://www.daylightui.com/plugins/guide)
 | `/lg freccia` | attiva/disattiva la freccia GPS |
 | `/lg segnalino` | segnalino nativo nel mondo (rombo con distanza) on/off |
 | `/lg scia` | scia di puntini verso il segnalino on/off |
+| `/lg talenti` | consigli sui talenti on/off (mostra i prossimi 5) |
 | `/lg volo` | suggerimento del volo per le mete lontane on/off |
 | `/lg autoquest` | accetta/consegna automatica delle quest del percorso on/off |
 | `/lg guide` | elenco guide |

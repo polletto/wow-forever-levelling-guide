@@ -367,6 +367,14 @@ SlashCmdList.LEVELGUIDE = function(msg)
     LevelGuideDB.nativePin = LevelGuideDB.nativePin == false
     print("|cff33ccffLevelGuide|r: segnalino nativo " .. (LevelGuideDB.nativePin and "attivo" or "disattivato (uso la freccia)"))
     ns.Refresh()
+  elseif cmd == "talenti" then
+    LevelGuideDB.talents = LevelGuideDB.talents == false
+    print("|cff33ccffLevelGuide|r: consigli sui talenti " .. (LevelGuideDB.talents and "attivi" or "disattivati"))
+    if ns.Talents then
+      local list = ns.Talents.Next(5)
+      for _, e in ipairs(list) do print("  " .. e.name .. " " .. e.rank .. " (" .. e.tree .. ")") end
+    end
+    ns.Refresh()
   elseif cmd == "volo" then
     LevelGuideDB.flight = LevelGuideDB.flight == false
     print("|cff33ccffLevelGuide|r: suggerimento dei voli " .. (LevelGuideDB.flight and "attivo" or "disattivato"))
@@ -400,6 +408,7 @@ SlashCmdList.LEVELGUIDE = function(msg)
     print("  /lg freccia - attiva/disattiva la freccia GPS")
     print("  /lg segnalino - segnalino nativo nel mondo on/off")
     print("  /lg scia - scia di puntini verso il segnalino on/off")
+    print("  /lg talenti - consigli sui talenti on/off (e mostra i prossimi 5)")
     print("  /lg volo - se la meta e' lontana ti manda prima al maestro di volo on/off")
     print("  /lg autoquest - accetta/consegna automatica on/off (tieni Shift per saltarla)")
     print("  /lg guide - elenco guide  |  /lg guida <id> - cambia guida")

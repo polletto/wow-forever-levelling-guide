@@ -338,6 +338,13 @@ function UI.Update()
     end
     body = line .. "\n" .. body
   end
+  -- punti talento da spendere
+  if ns.Talents then
+    local tl, why = ns.Talents.Line()
+    if tl then
+      body = "|cffffd100" .. tl .. "|r" .. (why and ("\n" .. col(HEX.info, "   " .. why)) or "") .. "\n" .. body
+    end
+  end
   -- meta lontana: prendi il volo
   local fl = ns.flight
   if fl then

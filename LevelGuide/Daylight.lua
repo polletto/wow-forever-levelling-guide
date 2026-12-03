@@ -54,7 +54,7 @@ local function ApplyStyle(API)
 end
 
 -- legge le opzioni da Daylight e le applica
-local SETTING_KEYS = { "show", "scale", "autoLocate", "nativePin", "flight", "arrow", "autoQuest" }
+local SETTING_KEYS = { "show", "scale", "autoLocate", "nativePin", "flight", "arrow", "autoQuest", "talents" }
 local function ApplySettings(API)
   if not API.GetSetting then return end
   local function get(k)
@@ -109,6 +109,7 @@ local function Init()
       flight = LevelGuideDB.flight ~= false,
       arrow = LevelGuideDB.arrow ~= false,
       autoQuest = LevelGuideDB.autoQuest ~= false,
+      talents = LevelGuideDB.talents ~= false,
     },
     options = { pages = {
       { id = "main", label = "LevelGuide", desc = "Guida di levelling passo-passo con segnalino e scia.",
@@ -134,6 +135,8 @@ local function Init()
           { label = "Quest", items = {
             { type = "toggle", key = "autoQuest", label = "Accetta e consegna da sola",
               desc = "Solo le quest del percorso. Tieni Shift per saltarla; le ricompense a scelta restano a te." },
+            { type = "toggle", key = "talents", label = "Consigli sui talenti",
+              desc = "Quando hai punti da spendere ti dice dove metterli (build Retribution di Mobalytics)." },
             { type = "text", label = "Comandi: /lg, /lg trova, /lg passo N, /lg guide." },
           } },
         } },
