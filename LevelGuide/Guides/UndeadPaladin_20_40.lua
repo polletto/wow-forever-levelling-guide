@@ -188,8 +188,9 @@ ns.RegisterGuide({
     at(MOKTAR, { zone = "Shimmering Flats", range = "31-33", optional = true, t = { 1146 }, a = { 1147 },
       text = "Solo se hai fatto la catena di Korran (Crossroads) e Belgrom Rockmaul (Orgrimmar)." }),
     at(MIRAGE, { zone = "Shimmering Flats",
-      a = { "Salt Flat Venom", "Hardened Shells", "Rocket Car Parts", "A Bump in the Road", "Load Lightening", "The Eighteenth Pilot" } }),
-    at(MIRAGE, { zone = "Shimmering Flats", t = { "The Eighteenth Pilot" } }),
+      a = { "Salt Flat Venom", "Hardened Shells", "Rocket Car Parts", "A Bump in the Road", "Load Lightening" } }),
+    -- The Eighteenth Pilot (1186): su Forever Pozzik la da' solo dopo la catena Goblin Sponsorship (Ratchet/Booty Bay)
+    at(MIRAGE, { zone = "Shimmering Flats", optional = true, t = { 1186 }, text = "Solo se ce l'hai: consegnala a Razzeric." }),
     N(70.9, 74.5, { c = { "Load Lightening" }, text = "10 Hollow Vulture Bone." }),
     at(MIRAGE, { zone = "Shimmering Flats", t = { "Load Lightening" }, a = { "Goblin Sponsorship" } }),
     N(68.7, 85.1, { optional = true, c = { 1147 }, text = "5 Silithid Searcher, 5 Hive Drone, 5 Invader." }),
