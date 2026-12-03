@@ -19,6 +19,8 @@ Se hai [Daylight UI](https://www.daylightui.com/) installato, LevelGuide si regi
 - la finestra usa skin, font e colore d'accento di Daylight, e li segue se cambi tema;
 - guida e freccia si spostano con i *movers* di Daylight, insieme al resto della UI;
 - le dissolvenze le gestisce Daylight, con le stesse opzioni delle sue parti;
+- le **opzioni** sono nella finestra opzioni di Daylight, sezione **Plugins > LevelGuide**
+  (guida, dimensione, ricerca al login, segnalino, scia, freccia, accetta/consegna automatica); `/dui guida` apre/chiude la guida;
 - tasto destro su una quest nel quest tracker → **Mostra nella guida** porta la guida al passo di quella quest.
 
 Senza Daylight UI l'addon funziona da solo come prima. Usa solo `DaylightUI.API`, l'interfaccia che Daylight

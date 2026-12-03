@@ -53,6 +53,30 @@ local function ApplyStyle(API)
   if ns.Arrow and opts.accent then ns.Arrow.color = opts.accent end
 end
 
+-- legge le opzioni da Daylight e le applica
+local SETTING_KEYS = { "show", "scale", "autoLocate", "nativePin", "trail", "arrow", "autoQuest" }
+local function ApplySettings(API)
+  if not API.GetSetting then return end
+  local function get(k)
+    local ok, v = pcall(API.GetSetting, PLUGIN, k)
+    if ok then return v end
+  end
+  for _, k in ipairs(SETTING_KEYS) do
+    local v = get(k)
+    if v ~= nil then
+      if k == "show" then LevelGuideDB.hidden = not v
+      else LevelGuideDB[k] = v end
+    end
+  end
+  local f = _G.LevelGuideFrame
+  if f then
+    f:SetScale(LevelGuideDB.scale or 1)
+    if LevelGuideDB.hidden then f:Hide() else f:Show() end
+  end
+  if ns.Arrow then ns.Arrow.SetEnabled(LevelGuideDB.arrow ~= false) end
+  ns.Refresh()
+end
+
 local function Init()
   local D = _G.DaylightUI
   if not (D and D.API and D.RegisterPlugin) then return end
@@ -70,11 +94,49 @@ local function Init()
   ns.Daylight = { API = API, my = my }
 
   -- impostazioni del plugin (dove Daylight salva le scelte di dissolvenza)
+  -- pagina opzioni nella sezione "Plugins" della finestra opzioni di Daylight UI
+  local guideValues = {}
+  for _, gid in ipairs(ns.guideOrder) do guideValues[gid] = ns.guides[gid].title end
   try(D.RegisterModule, D, PLUGIN, {
     plugin = PLUGIN,
     label = "LevelGuide",
-    defaults = { fade = {} },
-    options = {},
+    defaults = {
+      fade = {},
+      show = not LevelGuideDB.hidden,
+      scale = LevelGuideDB.scale or 1,
+      autoLocate = LevelGuideDB.autoLocate ~= false,
+      nativePin = LevelGuideDB.nativePin ~= false,
+      trail = LevelGuideDB.trail ~= false,
+      arrow = LevelGuideDB.arrow ~= false,
+      autoQuest = LevelGuideDB.autoQuest ~= false,
+    },
+    options = { pages = {
+      { id = "main", label = "LevelGuide", desc = "Guida di levelling passo-passo con segnalino e scia.",
+        groups = {
+          { label = "Guida", items = {
+            { type = "toggle", key = "show", label = "Mostra la guida", desc = "Come /lg." },
+            { type = "slider", key = "scale", label = "Dimensione finestra", min = 0.6, max = 1.6, step = 0.05, unit = "x" },
+            { type = "toggle", key = "autoLocate", label = "Trova il passo giusto al login",
+              desc = "Guarda livello, zona e quest gia' completate e riparte dal primo passo da fare." },
+            { type = "button", label = "Trova il passo giusto adesso", func = function() ns.Locate(false) end },
+            { type = "button", label = "Passo successivo", func = function() ns.Next() end },
+            { type = "button", label = "Passo precedente", func = function() ns.Prev() end },
+          } },
+          { label = "Navigazione", items = {
+            { type = "toggle", key = "nativePin", label = "Segnalino nel mondo",
+              desc = "Il rombo del gioco con la distanza, sul prossimo obiettivo." },
+            { type = "toggle", key = "trail", label = "Scia di puntini",
+              desc = "Puntini nel colore della classe dai tuoi piedi al segnalino." },
+            { type = "toggle", key = "arrow", label = "Freccia di riserva",
+              desc = "Compare solo se la meta e' su un altro continente o il segnalino non c'e'." },
+          } },
+          { label = "Quest", items = {
+            { type = "toggle", key = "autoQuest", label = "Accetta e consegna da sola",
+              desc = "Solo le quest del percorso. Tieni Shift per saltarla; le ricompense a scelta restano a te." },
+            { type = "text", label = "Comandi: /lg, /lg trova, /lg passo N, /lg guide." },
+          } },
+        } },
+    } },
   })
 
   -- skin della finestra
@@ -104,7 +166,9 @@ local function Init()
     -- se cambi tema/accento in Daylight, la guida lo segue
     if my.On then
       try(my.On, "StyleChanged", function() ApplyStyle(API) end)
-      try(my.On, "SettingChanged", function() ApplyStyle(API) end)
+      try(my.On, "SettingChanged", function(scope)
+        if scope == PLUGIN then ApplySettings(API) else ApplyStyle(API) end
+      end)
     end
 
     -- tasto destro su una quest nel tracker: "Mostra nella guida"
@@ -126,7 +190,12 @@ local function Init()
     end
   end
 
-  print("|cff33ccffLevelGuide|r: collegato a Daylight UI come plugin.")
+  ApplySettings(API)
+  -- /dui guida apre/chiude la guida
+  if my and my.RegisterCommand then
+    try(my.RegisterCommand, "guida", function() ns.UI.Toggle() end, "Mostra/nascondi la guida di levelling")
+  end
+  print("|cff33ccffLevelGuide|r: collegato a Daylight UI. Opzioni: finestra opzioni di Daylight > Plugins > LevelGuide.")
 end
 
 ns.DaylightInit = Init
