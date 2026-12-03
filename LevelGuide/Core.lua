@@ -61,7 +61,10 @@ local function ScanQuestLog()
     if title and not isHeader then
       local e = { complete = complete and true or false, id = id, title = title }
       questLog[norm(title)] = e
-      if id then questLog[id] = e; idToTitle[id] = title end
+      if id then
+        questLog[id] = e; idToTitle[id] = title
+        if ns.LearnQuestID then ns.LearnQuestID(title, id) end
+      end
     end
   end
 end
@@ -288,6 +291,7 @@ f:SetScript("OnEvent", function(_, event, a1, a2)
   if event == "ADDON_LOADED" and a1 == ADDON then
     LevelGuideDB = LevelGuideDB or { arrow = true, scale = 1 }
     LevelGuideCharDB = LevelGuideCharDB or {}
+    if ns.LoadLearnedIDs then ns.LoadLearnedIDs() end
   elseif event == "PLAYER_LOGIN" then
     if not LevelGuideCharDB.guide or not ns.guides[LevelGuideCharDB.guide] then
       LevelGuideCharDB.guide = PickGuide()

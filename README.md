@@ -8,7 +8,7 @@ Tirisfal Glades (1-12) → Silverpine Forest (12-20) → Ashenvale (20-27) → H
 Stile grafico ispirato a [Daylight UI](https://www.daylightui.com/): scuro morbido, accento nel colore della classe,
 obiettivi completati in oro, la guida si dissolve in combattimento.
 
-ID delle quest da [QuestieDB](https://github.com/Questie/QuestieDB) (GPLv3).
+ID delle quest da [QuestieDB](https://github.com/Questie/QuestieDB) (GPLv3) e da warcraft.wiki.gg/Wowhead per le quest nuove di Forever; gli ID mancanti li impara in gioco.
 Percorso ispirato alla guida di [Taverne Eternelle](https://www.taverne-eternelle.fr/en/leveling-guide/undead/paladin/).
 
 ## Plugin per Daylight UI

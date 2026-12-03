@@ -160,3 +160,58 @@ ns.QuestIDs = {
   ["wildhearts"] = { 429 },
   ["windrider"] = { 4767 },
 }
+
+-- Quest nuove di Forever: ID letti da warcraft.wiki.gg (link wowhead.com/forever/quest=...), dicembre 2026.
+local extra = {
+  ["adifficultpath"] = { 98601 },
+  ["alightinthedarkness"] = { 98389 },
+  ["rediscoveringthelight"] = { 90902 },
+  ["comingtoterms"] = { 91208 },
+  ["continueyourtraining"] = { 91209 },
+  ["discipline"] = { 99134 },
+  ["hidesfortheforsaken"] = { 97558 },
+  ["asecondhome"] = { 91282 },
+  ["makingrepairs"] = { 91316 },
+  ["bandarionkeep"] = { 96899 },
+  ["alessonindivinity"] = { 94427, 94434, 94435, 94436, 94438, 94440, 94441 },
+  ["arighteouscause"] = { 96896 },
+  ["atokenofgoodfaith"] = { 95803 },
+  ["asabovesobelow"] = { 99152 },
+  ["leonidsletter"] = { 98545 },
+  ["bloodinthestreets"] = { 92434 },
+  ["heartofdisruption"] = { 96984 },
+  ["dragonmawrumors"] = { 95663 },
+}
+for k, ids in pairs(extra) do
+  if not ns.QuestIDs[k] then ns.QuestIDs[k] = ids end
+end
+
+-- ID imparati in gioco: ogni quest vista nel registro aggiunge il suo ID (salvato tra le sessioni)
+function ns.LearnQuestID(title, id)
+  if not (title and id and LevelGuideDB) then return end
+  LevelGuideDB.learnedIDs = LevelGuideDB.learnedIDs or {}
+  local k = ns.norm(title)
+  local list = LevelGuideDB.learnedIDs[k] or {}
+  for _, v in ipairs(list) do if v == id then return end end
+  table.insert(list, id)
+  LevelGuideDB.learnedIDs[k] = list
+  local known = ns.QuestIDs[k]
+  if not known then ns.QuestIDs[k] = { id }
+  else
+    for _, v in ipairs(known) do if v == id then return end end
+    table.insert(known, id)
+  end
+end
+
+function ns.LoadLearnedIDs()
+  for k, list in pairs(LevelGuideDB and LevelGuideDB.learnedIDs or {}) do
+    for _, id in ipairs(list) do
+      local known = ns.QuestIDs[k]
+      if not known then ns.QuestIDs[k] = { id } else
+        local has = false
+        for _, v in ipairs(known) do if v == id then has = true end end
+        if not has then table.insert(known, id) end
+      end
+    end
+  end
+end
