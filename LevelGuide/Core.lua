@@ -262,10 +262,13 @@ function ns.MissingPickup(i)
 end
 
 function ns.Refresh()
+  local _, pickup = ns.MissingPickup()
+  local dest = pickup or ns.GetStep()
+  -- meta lontana: prima il maestro di volo piu' vicino
+  ns.flight = ns.Flight and ns.Flight.Route(dest) or nil
   if ns.UI then ns.UI.Update() end
   if ns.Arrow then
-    local _, pickup = ns.MissingPickup()
-    ns.Arrow.SetTarget(pickup or ns.GetStep())
+    ns.Arrow.SetTarget(ns.flight and ns.flight.step or dest)
   end
 end
 
@@ -364,6 +367,10 @@ SlashCmdList.LEVELGUIDE = function(msg)
     LevelGuideDB.nativePin = LevelGuideDB.nativePin == false
     print("|cff33ccffLevelGuide|r: segnalino nativo " .. (LevelGuideDB.nativePin and "attivo" or "disattivato (uso la freccia)"))
     ns.Refresh()
+  elseif cmd == "volo" then
+    LevelGuideDB.flight = LevelGuideDB.flight == false
+    print("|cff33ccffLevelGuide|r: suggerimento dei voli " .. (LevelGuideDB.flight and "attivo" or "disattivato"))
+    ns.Refresh()
   elseif cmd == "scia" then
     LevelGuideDB.trail = LevelGuideDB.trail == false
     print("|cff33ccffLevelGuide|r: scia di puntini " .. (LevelGuideDB.trail and "attiva" or "disattivata"))
@@ -393,6 +400,7 @@ SlashCmdList.LEVELGUIDE = function(msg)
     print("  /lg freccia - attiva/disattiva la freccia GPS")
     print("  /lg segnalino - segnalino nativo nel mondo on/off")
     print("  /lg scia - scia di puntini verso il segnalino on/off")
+    print("  /lg volo - se la meta e' lontana ti manda prima al maestro di volo on/off")
     print("  /lg autoquest - accetta/consegna automatica on/off (tieni Shift per saltarla)")
     print("  /lg guide - elenco guide  |  /lg guida <id> - cambia guida")
     print("  /lg trova - cerca il primo passo da fare (livello + quest completate)")

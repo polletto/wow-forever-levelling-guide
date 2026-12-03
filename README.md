@@ -52,6 +52,9 @@ dichiara stabile ([guida per i plugin](https://www.daylightui.com/plugins/guide)
   Clic destro sulla freccia per nasconderla.
 - **Accetta/consegna automatica**: parlando con un NPC, le quest del percorso vengono accettate e consegnate da sole
   (tieni premuto **Shift** per evitarlo). Se c'è da scegliere una ricompensa, scegli tu.
+- **Voli**: se la meta è in un'altra zona lontana, il segnalino ti porta prima al maestro di volo dell'Orda più vicino
+  e la guida ti dice dove volare; quando atterri ti porta alla meta. Usa i punti di volo che hai già scoperto
+  (li legge quando apri la mappa dei voli).
 - La finestra mostra anche i **prossimi 3 passi**.
 - Se hai **TomTom** installato, il waypoint viene aggiunto anche lì.
 
@@ -63,6 +66,7 @@ dichiara stabile ([guida per i plugin](https://www.daylightui.com/plugins/guide)
 | `/lg freccia` | attiva/disattiva la freccia GPS |
 | `/lg segnalino` | segnalino nativo nel mondo (rombo con distanza) on/off |
 | `/lg scia` | scia di puntini verso il segnalino on/off |
+| `/lg volo` | suggerimento del volo per le mete lontane on/off |
 | `/lg autoquest` | accetta/consegna automatica delle quest del percorso on/off |
 | `/lg guide` | elenco guide |
 | `/lg guida <id>` | cambia guida |

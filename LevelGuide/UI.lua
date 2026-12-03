@@ -338,6 +338,13 @@ function UI.Update()
     end
     body = line .. "\n" .. body
   end
+  -- meta lontana: prendi il volo
+  local fl = ns.flight
+  if fl then
+    body = "|cff66ccff" .. "Volo:|r " .. col(HEX.text, "vai da " .. fl.from.npc .. " a " .. fl.from.name
+      .. " e vola a " .. fl.to.name .. " (" .. fl.to.zone .. ")")
+      .. "\n" .. col(HEX.info, "   il segnalino ti porta al maestro di volo; quando atterri ti porta alla meta") .. "\n" .. body
+  end
   frame.body:SetText(body)
   frame.body:SetShown(body ~= "")
 
