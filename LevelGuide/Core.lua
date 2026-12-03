@@ -107,9 +107,32 @@ function ns.QuestState(i, q)
 end
 
 -- Ritorna: true (fatto), false (da fare), nil (non verificabile -> manuale)
+-- nome da mostrare (le quest possono essere indicate per ID)
+function ns.QuestName(q)
+  if type(q) ~= "number" then return q end
+  local t = idToTitle[q]
+  if not t and C_QuestLog then
+    local get = C_QuestLog.GetTitleForQuestID or C_QuestLog.GetQuestInfo
+    t = get and get(q)
+  end
+  return t or ("Quest #" .. q)
+end
+
+-- passo facoltativo: si salta se non hai nel registro nessuna delle sue quest
+function ns.OptionalSkip(step)
+  if not step.optional then return false end
+  for _, list in ipairs({ step.a or {}, step.c or {}, step.t or {} }) do
+    for _, q in ipairs(list) do
+      if questLog[key(q)] then return false end
+    end
+  end
+  return true
+end
+
 function ns.IsStepDone(step, i)
   if not step then return false end
   i = i or LevelGuideCharDB.step
+  if ns.OptionalSkip(step) then return true end
   local checks = 0
   for _, q in ipairs(step.a or {}) do
     checks = checks + 1

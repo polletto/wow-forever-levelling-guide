@@ -176,6 +176,9 @@ function ns.Locate(silent)
       -- i passi prima del primo "range" usano il livello minimo della guida
       curMax = MaxLevel(step.range) or curMax or (ns.GuideLevels(g))
       local checks, ok = 0, true
+      if ns.OptionalSkip(step) then
+        res[i] = "done"
+      else
       for _, q in ipairs(step.t or {}) do
         checks = checks + 1
         if doneBefore(q) then
@@ -200,6 +203,7 @@ function ns.Locate(silent)
       end
       local grey = curMax and curMax < level - GREY_MARGIN
       res[i] = (checks == 0 and (grey and "grey" or "note")) or ((ok and "done") or (grey and "grey") or "todo")
+      end
     end
   end
 

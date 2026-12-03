@@ -104,7 +104,7 @@ local ICON_OK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12:0:0|t"
 local function QuestLines(lines, label, hex, quests, stepIndex, kind)
   if not quests or #quests == 0 then return end
   for _, q in ipairs(quests) do
-    local name = type(q) == "number" and ("Quest #" .. q) or q
+    local name = ns.QuestName(q)
     local st = ns.QuestState(stepIndex, q)
     local ok = (kind == "a" and st) or (kind == "c" and (st == "complete" or st == "done")) or (kind == "t" and st == "done")
     if ok then
@@ -137,9 +137,9 @@ end
 local function Summary(step)
   local n = 0
   for _, k in ipairs({ "a", "c", "t" }) do n = n + (step[k] and #step[k] or 0) end
-  local first = (step.t and step.t[1] and ("Consegna " .. step.t[1]))
-    or (step.c and step.c[1] and ("Completa " .. step.c[1]))
-    or (step.a and step.a[1] and ("Accetta " .. step.a[1]))
+  local first = (step.t and step.t[1] and ("Consegna " .. ns.QuestName(step.t[1])))
+    or (step.c and step.c[1] and ("Completa " .. ns.QuestName(step.c[1])))
+    or (step.a and step.a[1] and ("Accetta " .. ns.QuestName(step.a[1])))
     or step.text or step.npc or ""
   if n > 1 then first = first .. "  (+" .. (n - 1) .. ")" end
   return first
