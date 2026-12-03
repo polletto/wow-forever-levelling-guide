@@ -111,6 +111,16 @@ local function QuestLines(lines, label, hex, quests, stepIndex, kind)
       table.insert(lines, ICON_OK .. " " .. col(HEX.done, label .. "  " .. name))
     else
       table.insert(lines, dot(hex) .. " " .. col(hex, label) .. "  " .. col(HEX.text, name)) -- ■
+      -- obiettivi dal registro missioni (es. "Cloven Hoof: 0/1")
+      if kind ~= "a" then
+        local e = ns.questLog and ns.questLog[ns.key(q)]
+        local objs = e and e.id and C_QuestLog and C_QuestLog.GetQuestObjectives and C_QuestLog.GetQuestObjectives(e.id)
+        for _, o in ipairs(objs or {}) do
+          if o.text and o.text ~= "" then
+            table.insert(lines, "      " .. col(o.finished and HEX.done or HEX.info, o.text))
+          end
+        end
+      end
     end
   end
 end
@@ -118,7 +128,7 @@ end
 local function StepLines(step, i)
   local lines = {}
   QuestLines(lines, "Accetta", HEX.a, step.a, i, "a")
-  QuestLines(lines, "Completa", HEX.c, step.c, i, "c")
+  QuestLines(lines, "Fai gli obiettivi di", HEX.c, step.c, i, "c")
   QuestLines(lines, "Consegna", HEX.t, step.t, i, "t")
   if step.lvl then table.insert(lines, dot(HEX.lvl) .. " " .. col(HEX.lvl, "Livello") .. "  " .. col(HEX.text, "raggiungi il " .. step.lvl)) end
   return table.concat(lines, "\n")
