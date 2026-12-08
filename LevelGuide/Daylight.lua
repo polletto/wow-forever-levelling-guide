@@ -54,7 +54,7 @@ local function ApplyStyle(API)
 end
 
 -- legge le opzioni da Daylight e le applica
-local SETTING_KEYS = { "show", "scale", "autoLocate", "nativePin", "flight", "arrow", "autoQuest", "talents", "talentBuild" }
+local SETTING_KEYS = { "show", "scale", "autoLocate", "nativePin", "flight", "arrow", "autoQuest", "talents", "talentBuild", "talentPanel" }
 local function ApplySettings(API)
   if not API.GetSetting then return end
   local function get(k)
@@ -115,6 +115,7 @@ local function Init()
       autoQuest = LevelGuideDB.autoQuest ~= false,
       talents = LevelGuideDB.talents ~= false,
       talentBuild = LevelGuideDB.talentBuild or "ret",
+      talentPanel = LevelGuideDB.talentPanel ~= false,
     },
     options = { pages = {
       { id = "main", label = "LevelGuide", desc = "Guida di levelling passo-passo con segnalino e scia.",
@@ -144,6 +145,8 @@ local function Init()
               desc = "Quando hai punti da spendere ti dice dove metterli, secondo la build scelta qui sotto." },
             { type = "dropdown", key = "talentBuild", label = "Build dei talenti",
               desc = "Per livellare e' consigliata Retribution.", values = buildValues },
+            { type = "toggle", key = "talentPanel", label = "Percorso accanto ai talenti",
+              desc = "Quando apri la finestra dei talenti, a destra compare il percorso della build con i talenti gia' presi spuntati." },
             { type = "text", label = "Comandi: /lg, /lg trova, /lg passo N, /lg guide." },
           } },
         } },
@@ -165,6 +168,9 @@ local function Init()
         try(my.RegisterMover, _G.LevelGuideArrow, "arrow", "Freccia della guida", { "CENTER", UIParent, "CENTER", 0, 180 })
       end
     end
+
+    -- riconosce la finestra dei talenti di Daylight per agganciarci il percorso
+    if ns.TalentPanel then ns.TalentPanel.WatchDaylight(my) end
 
     -- dissolvenze gestite da Daylight
     if my.RegisterFade and try(my.RegisterFade, {

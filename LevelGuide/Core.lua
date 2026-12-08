@@ -369,6 +369,10 @@ SlashCmdList.LEVELGUIDE = function(msg)
     ns.Refresh()
   elseif cmd == "talenti" then
     local T = ns.Talents
+    if arg == "pannello" then
+      if ns.TalentPanel then ns.TalentPanel.Toggle() end
+      return
+    end
     if T and arg and arg ~= "" and arg ~= "on" and arg ~= "off" then
       local b = T.Set(arg:lower())
       if b then
@@ -424,7 +428,7 @@ SlashCmdList.LEVELGUIDE = function(msg)
     print("  /lg freccia - attiva/disattiva la freccia GPS")
     print("  /lg segnalino - segnalino nativo nel mondo on/off")
     print("  /lg scia - scia di puntini verso il segnalino on/off")
-    print("  /lg talenti - consigli sui talenti on/off; /lg talenti ret | prot | holy sceglie la build")
+    print("  /lg talenti - consigli sui talenti on/off; /lg talenti <build> sceglie la build; /lg talenti pannello mostra il percorso")
     print("  /lg volo - se la meta e' lontana ti manda prima al maestro di volo on/off")
     print("  /lg autoquest - accetta/consegna automatica on/off (tieni Shift per saltarla)")
     print("  /lg guide - elenco guide  |  /lg guida <id> - cambia guida")

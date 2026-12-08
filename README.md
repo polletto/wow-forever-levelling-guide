@@ -65,6 +65,9 @@ dichiara stabile ([guida per i plugin](https://www.daylightui.com/plugins/guide)
   **Retribution** (consigliata per livellare, 10-60), **Protection** (tank, 10-40) o **Shockadin** (Holy ibrido, 10-60),
   con `/lg talenti ret|prot|holy` o dalle opzioni di Daylight. Mago: build **Arcane** (10-60) da
   [Mobalytics](https://mobalytics.gg/wow-forever/classes/mage-leveling-guide).
+- **Percorso talenti**: quando apri la finestra dei talenti (anche quella di Daylight) a destra compare il percorso
+  della build, livello per livello, con i talenti già presi spuntati e il prossimo evidenziato (rotella per scorrere).
+  Si apre anche da solo con `/lg talenti pannello`.
 - La finestra mostra anche i **prossimi 3 passi**.
 - Se hai **TomTom** installato, il waypoint viene aggiunto anche lì.
 
@@ -77,6 +80,7 @@ dichiara stabile ([guida per i plugin](https://www.daylightui.com/plugins/guide)
 | `/lg segnalino` | segnalino nativo nel mondo (rombo con distanza) on/off |
 | `/lg scia` | scia di puntini verso il segnalino on/off |
 | `/lg talenti` | consigli sui talenti on/off (mostra i prossimi 5) |
+| `/lg talenti pannello` | mostra/nasconde il percorso dei talenti |
 | `/lg talenti ret` / `prot` / `holy` | sceglie la build dei talenti (Retribution consigliata) |
 | `/lg volo` | suggerimento del volo per le mete lontane on/off |
 | `/lg autoquest` | accetta/consegna automatica delle quest del percorso on/off |

@@ -129,6 +129,20 @@ local function CurrentRanks()
   if ok and next(ranks) then return ranks end
 end
 
+-- percorso completo della build scelta, con lo stato di ogni punto:
+-- { { level, name, rank, max, tree, done }, ... }, build
+function Talents.Path()
+  local b = Build()
+  if not b then return {}, nil end
+  local ranks = CurrentRanks() or {}
+  local out = {}
+  for i, e in ipairs(b) do
+    table.insert(out, { level = i + 9, name = e[1], rank = e[2], tree = e[3],
+      done = (ranks[e[1]] or 0) >= e[2], max = Talents.MaxRank and Talents.MaxRank(e[1]) or e[2] })
+  end
+  return out, b
+end
+
 local function Unspent()
   if UnitCharacterPoints then
     local ok, n = pcall(UnitCharacterPoints, "player")
